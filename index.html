@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <title>Radar de Mercado</title>
+  <meta name="description" content="Oportunidades claras en tecnología, cripto, oro y plata, explicadas y con precios en vivo.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Radar">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Radar de Mercado">
+  <meta property="og:title" content="📡 Radar de Mercado">
+  <meta property="og:description" content="Oportunidades claras en tecnología, cripto, oro y plata, explicadas y con precios en vivo.">
+  <meta property="og:url" content="https://appgestionclientes.github.io/RadarDeMercado/">
+  <meta property="og:image" content="https://appgestionclientes.github.io/RadarDeMercado/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://appgestionclientes.github.io/RadarDeMercado/compartir.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+:root{
+  --bg:#0b0f17; --bg2:#0f1522; --card:#121a2a; --card2:#162036; --line:#22304a; --line2:#2b3b5a;
+  --tx:#e6edf7; --mut:#8ea0bf; --g:#3ddc97; --g2:#00e08a; --r:#ff6b6b; --r2:#ff2e4d; --y:#f4c152; --b:#5aa9ff; --p:#c792ea;
+  --rad:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+b,strong{font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)} .g{color:var(--g)} .r{color:var(--r)} .y{color:var(--y)}
+.small{font-size:.82rem}
+
+/* ---------- cabecera ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:10px 22px;background:rgba(11,15,23,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;white-space:nowrap}
+.brand img{width:36px;height:36px;filter:drop-shadow(0 0 8px rgba(180,120,255,.35))}
+.splash{display:flex;flex-direction:column;align-items:center;gap:14px;padding:90px 20px;color:var(--mut)}
+.splash img{width:180px;height:180px;animation:spin 6s linear infinite,glow 2s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{from{filter:drop-shadow(0 0 6px rgba(180,120,255,.3))}to{filter:drop-shadow(0 0 22px rgba(180,120,255,.7))}}
+.brand b{font-weight:500;color:var(--mut);margin-left:6px}
+nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav a{padding:8px 12px;border-radius:10px;color:var(--mut);font-weight:600;font-size:.9rem;white-space:nowrap}
+nav a:hover{background:var(--card);color:var(--tx)}
+nav a.on{background:var(--card2);color:var(--tx)}
+.status{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mut);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(61,220,151,.7);animation:pl 1.4s infinite}
+.dot.off{background:var(--r);animation:none}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(61,220,151,.7)}70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+
+/* ---------- cinta en vivo ---------- */
+.tape{display:flex;gap:8px;overflow-x:auto;padding:10px 22px;border-bottom:1px solid var(--line);background:var(--bg2);scrollbar-width:thin}
+.tk{min-width:132px;padding:7px 11px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:background .25s,border-color .2s}
+.tk:hover{border-color:var(--line2)}
+.tk .n{font-size:.72rem;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.tk .p{font-size:1.02rem;font-weight:800}
+.tk .c{font-size:.72rem}
+.flash-up{background:#0f3d2a!important} .flash-dn{background:#46161a!important}
+
+main{max-width:1440px;margin:0 auto;padding:18px 22px 40px}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:20px 20px 40px}
+.loading{padding:80px;text-align:center;color:var(--mut)}
+
+/* ---------- bloques ---------- */
+h1{font-size:1.7rem;margin:.2rem 0 .6rem;font-weight:800}
+h2{font-size:1.25rem;margin:1.6rem 0 .7rem;font-weight:800}
+h3{font-size:1.05rem;margin:.2rem 0 .4rem;font-weight:700}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1100px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:680px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}.top{padding:8px 12px;gap:10px}.brand b{display:none}main{padding:14px 12px 30px}.tape{padding:8px 12px}.status #status-text{display:none}}
+
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:.76rem;letter-spacing:.02em;border:1px solid}
+.bar{height:8px;border-radius:6px;background:#1c2538;overflow:hidden;display:flex;margin:6px 0 4px}
+.bar>div{height:100%}
+.kl{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kv{font-size:1.75rem;font-weight:800}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);font-weight:700;cursor:pointer;font-size:.92rem;font-family:inherit}
+.btn:hover{border-color:var(--g);color:var(--g)}
+.btn.pri{background:linear-gradient(135deg,#2fcf86,#1fa36a);color:#06120c;border:0}
+.btn.pri:hover{filter:brightness(1.1);color:#06120c}
+.btn.sm{padding:7px 12px;font-size:.84rem}
+.btn.full{width:100%;justify-content:center}
+
+/* ---------- oportunidad del día ---------- */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 26px;margin-bottom:16px;border:1px solid #2a5c48;
+  background:radial-gradient(900px 260px at 0% 0%,rgba(61,220,151,.22),transparent),linear-gradient(135deg,#0f2a22,#111a2b 60%)}
+.hero.sell{border-color:#6b2a33;background:radial-gradient(900px 260px at 0% 0%,rgba(255,107,107,.2),transparent),linear-gradient(135deg,#2a1216,#111a2b 60%)}
+.hero.none{border-color:var(--line2);background:linear-gradient(135deg,#141c2c,#101626)}
+.bell{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#9fb3d1;font-weight:700;display:flex;align-items:center;gap:8px}
+.bell .ring{animation:ring 2.4s infinite;display:inline-block}
+@keyframes ring{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(14deg)}88%{transform:rotate(-12deg)}92%{transform:rotate(8deg)}}
+.hero h1{font-size:2rem;margin:.35rem 0 .7rem}
+.hero .stats{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-end}
+.hero .big{font-size:3.4rem;font-weight:800;line-height:1}
+.hero .why{margin-top:12px;color:#b9c7de;font-size:.92rem}
+.hero .acts{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- tarjetas de activo ---------- */
+.acard{cursor:pointer;transition:transform .12s,border-color .2s;border-top-width:3px}
+.acard:hover{transform:translateY(-2px);border-color:var(--line2)}
+.acard .px{font-size:1.35rem;font-weight:800}
+.acard .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.live-tag{font-size:.68rem;color:var(--g);font-weight:700}
+.alert{padding:10px 14px;border-radius:12px;margin:8px 0;font-size:.92rem;border:1px solid}
+.alert.warn{background:#2c2410;border-color:#6b5520;color:#f4d58a}
+.alert.bad{background:#2a1216;border-color:#6b2a33;color:#ffb3b3}
+.alert.good{background:#0f2a22;border-color:#2a5c48;color:#a8f0cf}
+.alert.info{background:#111e33;border-color:#24406b;color:#b8d4ff}
+
+/* ---------- ficha ---------- */
+.ahead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.ahead .lp{font-size:2.2rem;font-weight:800}
+.verdict{border-left:6px solid;padding:18px 22px}
+.verdict .vch{font-size:1.05rem;padding:7px 16px;border-radius:999px;font-weight:800;color:#06120c;display:inline-block}
+.verdict .frase{font-size:1.12rem;margin-top:12px;line-height:1.5}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:18px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs button{background:none;border:0;color:var(--mut);padding:10px 14px;font-weight:700;font-family:inherit;font-size:.9rem;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--g)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:6px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"＋";margin-left:auto;color:var(--mut)}
+details[open]>summary::after{content:"－"}
+details>div{padding:2px 14px 14px;color:#c9d5e8;line-height:1.55;font-size:.93rem}
+ul.why{padding-left:18px;margin:6px 0} ul.why li{margin-bottom:7px;line-height:1.45}
+.chart{width:100%;height:460px;border-radius:12px;overflow:hidden}
+.chart.sm{height:150px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--mut);margin:6px 2px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{background:none;border:0;color:var(--mut);padding:7px 12px;border-radius:9px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem}
+.seg button.on{background:var(--card2);color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg2)}
+td{padding:8px;border-bottom:1px solid #18213a}
+tr:hover td{background:#101828}
+.tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.pbar{display:inline-block;width:70px;height:6px;border-radius:4px;background:#1c2538;vertical-align:middle;margin-right:6px;overflow:hidden}
+.pbar>span{display:block;height:100%;background:var(--g)}
+.test{display:flex;gap:8px;padding:5px 0;font-size:.92rem}
+.gauge{width:100%;max-width:260px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--card2);border:1px solid var(--g);padding:12px 18px;border-radius:12px;transition:transform .3s;z-index:50;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+input[type=text],input[type=number],select{background:var(--card);border:1px solid var(--line2);color:var(--tx);padding:10px 12px;border-radius:10px;font-family:inherit;font-size:.95rem;width:100%}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.newsitem{padding:10px 0;border-bottom:1px solid var(--line)}
+.newsitem a:hover{color:var(--g)}
+svg text{font-family:Inter,sans-serif}
+
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="#/" class="brand"><img src="logo-splash.png" alt=""><span>Radar<b>de Mercado</b></span></a>
+    <nav id="nav">
+      <a href="#/" data-r="inicio">🏠 Inicio</a>
+      <a href="#/aciertos" data-r="aciertos">✅ Aciertos</a>
+      <a href="#/calendario" data-r="calendario">🗓️ Agenda</a>
+      <a href="#/guia" data-r="guia">📚 Guía</a>
+      <a href="#/ajustes" data-r="ajustes">⚙️ Ajustes</a>
+    </nav>
+    <div id="status" class="status"><span class="dot"></span><span id="status-text">conectando…</span></div>
+  </header>
+  <div id="tape" class="tape"></div>
+  <main id="app"><div class="splash"><img src="logo-splash.png" alt="Radar de Mercado"><div>Cargando el Radar…</div></div></main>
+  <footer>Herramienta personal de análisis estadístico. No es asesoramiento financiero. · <span id="gen"></span> · Datos: Binance, Twelve Data, Finnhub · Gráficas: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></footer>
+  <div id="toast" class="toast"></div>
+  <script>
+'use strict';
+// ====================================================================================
+// 🧠 CEREBRO DEL RADAR (se ejecuta en tu navegador)
+// Datos: Binance (cripto, sin clave) · Twelve Data (acciones, oro y plata; clave gratis)
+// Métodos: indicadores · gemelos históricos validados y calibrados · patrones validados
+//          · suelos y techos certificados · catalizadores · veredicto en 3 plazos
+// ====================================================================================
+const ASSETS = [
+  { t: 'NVDA', n: 'Nvidia', g: 'tech', td: 'NVDA' }, { t: 'MU', n: 'Micron', g: 'tech', td: 'MU' },
+  { t: 'AMD', n: 'AMD', g: 'tech', td: 'AMD' }, { t: 'AVGO', n: 'Broadcom', g: 'tech', td: 'AVGO' },
+  { t: 'TSM', n: 'TSMC', g: 'tech', td: 'TSM' }, { t: 'ASML', n: 'ASML', g: 'tech', td: 'ASML' },
+  { t: 'MSFT', n: 'Microsoft', g: 'tech', td: 'MSFT' }, { t: 'SMH', n: 'ETF Semiconductores', g: 'tech', td: 'SMH' },
+  { t: 'QQQ', n: 'Nasdaq 100', g: 'tech', td: 'QQQ' },
+  { t: 'BTC-USD', n: 'Bitcoin', g: 'crypto', bn: 'BTCUSDT' }, { t: 'ETH-USD', n: 'Ethereum', g: 'crypto', bn: 'ETHUSDT' },
+  { t: 'SOL-USD', n: 'Solana', g: 'crypto', bn: 'SOLUSDT' },
+  { t: 'XAU', n: 'Oro', g: 'metales', td: 'XAU/USD' }, { t: 'XAG', n: 'Plata', g: 'metales', td: 'XAG/USD' },
+];
+const CONTEXT = { t: 'SPY', td: 'SPY' };     // la bolsa en general (para el clima de mercado)
+const PROFILES = {
+  corto: { label: 'Corto plazo (1 semana)', h: 5, k: 1.5 },
+  medio: { label: 'Medio plazo (1 mes)', h: 21, k: 3.0 },
+  largo: { label: 'Largo plazo (3 meses)', h: 63, k: 5.0 },
+};
+const HZ = [5, 10, 21, 63, 126];
+const OPP = { minHit: 0.85, minLb: 0.70, minCases: 20, k: 60, patMinTrain: 15, patMinHold: 5 };
+const VS = { minProb: 0.55, minMargin: 0.15, minEdge: 0.05, strong: 0.65 };
+const FOMC = ['2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-11-17', '2028-01-26'];
+const FOMC_PROJ = new Set(['2026-12-09', '2027-03-17', '2027-06-09', '2027-09-15']);
+const HALVING = '2028-04-15';
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+// ------------------------------------------------------------------ almacenamiento (IndexedDB)
+const IDB = (() => {
+  let dbp;
+  const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('radar', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  return {
+    async get(k) { try { const d = await db(); return await new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); } catch { return undefined; } },
+    async set(k, v) { try { const d = await db(); await new Promise((res) => { const tx = d.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = res; }); } catch { /* */ } },
+  };
+})();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ------------------------------------------------------------------ descarga de históricos
+async function fetchBinance(sym) {
+  let end = Date.now(), out = [];
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1d&limit=1000&endTime=${end}`);
+    if (!r.ok) throw new Error('Binance ' + r.status);
+    const k = await r.json();
+    if (!k.length) break;
+    out = k.map((x) => ({ t: new Date(x[0]).toISOString().slice(0, 10), o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] })).concat(out);
+    end = k[0][0] - 1;
+    if (k.length < 1000) break;
+  }
+  const seen = new Set(); return out.filter((b) => !seen.has(b.t) && seen.add(b.t));
+}
+let tdLast = 0;
+async function fetchTwelve(sym, key, size = 3200) {
+  const wait = 7700 - (Date.now() - tdLast);                // plan gratuito: 8 peticiones/minuto
+  if (wait > 0) await sleep(wait);
+  tdLast = Date.now();
+  const r = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&outputsize=${size}&order=ASC&apikey=${encodeURIComponent(key)}`);
+  const j = await r.json();
+  if (j.status === 'error' || !j.values) throw new Error(j.message || 'Twelve Data');
+  return j.values.map((x) => ({ t: x.datetime.slice(0, 10), o: +x.open, h: +x.high, l: +x.low, c: +x.close, v: +(x.volume || 0) }));
+}
+async function loadHistory(a, keys, progress) {
+  const cacheKey = 'h:' + a.t;
+  const c = await IDB.get(cacheKey);
+  const fresh = c && c.day === today() && (Date.now() - c.at) < 6 * 3600e3;
+  if (fresh) return c.bars;
+  try {
+    let bars;
+    if (a.bn) bars = await fetchBinance(a.bn);
+    else {
+      if (!keys.twelve) return c ? c.bars : null;
+      if (c && c.bars.length > 500) {                       // actualización: solo los últimos días
+        progress?.(`Actualizando ${a.n}…`);
+        const recent = await fetchTwelve(a.td, keys.twelve, 40);
+        const m = new Map(c.bars.map((b) => [b.t, b])); recent.forEach((b) => m.set(b.t, b));
+        bars = [...m.values()].sort((x, y) => (x.t < y.t ? -1 : 1));
+      } else { progress?.(`Descargando 12 años de ${a.n}…`); bars = await fetchTwelve(a.td, keys.twelve); }
+    }
+    await IDB.set(cacheKey, { day: today(), at: Date.now(), bars });
+    return bars;
+  } catch (e) { console.warn(a.t, e); return c ? c.bars : null; }
+}
+
+// ------------------------------------------------------------------ indicadores
+function ind(bars) {
+  const n = bars.length, c = bars.map((b) => b.c), h = bars.map((b) => b.h), l = bars.map((b) => b.l), o = bars.map((b) => b.o), v = bars.map((b) => b.v);
+  const A = (f = NaN) => new Array(n).fill(f);
+  const sma = (x, p) => { const r = A(); let s = 0; for (let i = 0; i < n; i++) { s += x[i]; if (i >= p) s -= x[i - p]; if (i >= p - 1) r[i] = s / p; } return r; };
+  const ema = (x, p) => { const r = A(); const k = 2 / (p + 1); let e; for (let i = 0; i < n; i++) { if (!Number.isFinite(x[i])) continue; e = e === undefined ? x[i] : x[i] * k + e * (1 - k); if (i >= p - 1) r[i] = e; } return r; };
+  const wild = (x, p) => { const r = A(); let e; for (let i = 0; i < n; i++) { if (!Number.isFinite(x[i])) continue; e = e === undefined ? x[i] : e + (x[i] - e) / p; if (i >= p) r[i] = e; } return r; };
+  const std = (x, p) => { const r = A(); for (let i = p - 1; i < n; i++) { let s = 0, q = 0; for (let j = i - p + 1; j <= i; j++) { s += x[j]; q += x[j] * x[j]; } const m = s / p; r[i] = Math.sqrt(Math.max(0, q / p - m * m)); } return r; };
+  const rmax = (x, p) => { const r = A(); for (let i = p - 1; i < n; i++) { let m = -Infinity; for (let j = i - p + 1; j <= i; j++) m = Math.max(m, x[j]); r[i] = m; } return r; };
+  const rmin = (x, p) => { const r = A(); for (let i = p - 1; i < n; i++) { let m = Infinity; for (let j = i - p + 1; j <= i; j++) m = Math.min(m, x[j]); r[i] = m; } return r; };
+  const tr = A(); for (let i = 0; i < n; i++) tr[i] = i ? Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])) : h[i] - l[i];
+  const atr = wild(tr, 14);
+  const up = A(0), dn = A(0); for (let i = 1; i < n; i++) { const d = c[i] - c[i - 1]; up[i] = Math.max(d, 0); dn[i] = Math.max(-d, 0); }
+  const rsiP = (p) => { const u = wild(up, p), d = wild(dn, p); return u.map((x, i) => (d[i] === 0 ? 100 : 100 - 100 / (1 + x / d[i]))); };
+  const rsi = rsiP(14), rsi2 = rsiP(2);
+  const e12 = ema(c, 12), e26 = ema(c, 26); const macd = e12.map((x, i) => x - e26[i]); const sig = ema(macd, 9); const mh = macd.map((x, i) => x - sig[i]);
+  const ll14 = rmin(l, 14), hh14 = rmax(h, 14); const sk = c.map((x, i) => 100 * (x - ll14[i]) / ((hh14[i] - ll14[i]) || NaN)); const sd = sma(sk.map((x) => (Number.isFinite(x) ? x : 50)), 3);
+  const mid = sma(c, 20), sd20 = std(c, 20); const bbu = mid.map((m, i) => m + 2 * sd20[i]), bbl = mid.map((m, i) => m - 2 * sd20[i]);
+  const s20 = sma(c, 20), s50 = sma(c, 50), s100 = sma(c, 100), s200 = sma(c, 200);
+  const pdm = A(0), mdm = A(0); for (let i = 1; i < n; i++) { const u = h[i] - h[i - 1], d = l[i - 1] - l[i]; pdm[i] = u > d && u > 0 ? u : 0; mdm[i] = d > u && d > 0 ? d : 0; }
+  const atrw = wild(tr, 14), pdi = wild(pdm, 14).map((x, i) => 100 * x / atrw[i]), mdi = wild(mdm, 14).map((x, i) => 100 * x / atrw[i]);
+  const adx = wild(pdi.map((x, i) => 100 * Math.abs(x - mdi[i]) / ((x + mdi[i]) || NaN)).map((x) => (Number.isFinite(x) ? x : 0)), 14);
+  const obv = A(0); for (let i = 1; i < n; i++) obv[i] = obv[i - 1] + Math.sign(c[i] - c[i - 1]) * v[i];
+  const tp = c.map((x, i) => (x + h[i] + l[i]) / 3); const mfi = A();
+  for (let i = 14; i < n; i++) { let p = 0, m = 0; for (let j = i - 13; j <= i; j++) { const f = tp[j] * v[j]; if (tp[j] > tp[j - 1]) p += f; else if (tp[j] < tp[j - 1]) m += f; } mfi[i] = m === 0 ? (p === 0 ? 50 : 100) : 100 - 100 / (1 + p / m); }
+  const lr = A(0); for (let i = 1; i < n; i++) lr[i] = Math.log(c[i] / c[i - 1]);
+  const vol20 = std(lr, 20).map((x) => x * Math.sqrt(252)), dstd60 = std(lr, 60);
+  const volPct = A(); for (let i = 120; i < n; i++) { const s = Math.max(0, i - 500); let k = 0, m = 0; for (let j = s; j <= i; j++) { if (Number.isFinite(vol20[j])) { m++; if (vol20[j] <= vol20[i]) k++; } } volPct[i] = m ? k / m : NaN; }
+  const v20 = sma(v, 20); const volRatio = v.map((x, i) => (v20[i] > 0 ? x / v20[i] : 1));
+  const bbw = mid.map((m, i) => (bbu[i] - bbl[i]) / m); const bbwPct = A(); for (let i = 80; i < n; i++) { const s = Math.max(0, i - 250); let k = 0, m = 0; for (let j = s; j <= i; j++) if (Number.isFinite(bbw[j])) { m++; if (bbw[j] <= bbw[i]) k++; } bbwPct[i] = k / m; }
+  const hh60 = rmax(h, 60), ll60 = rmin(l, 60), hh250 = rmax(h, 250), ll250 = rmin(l, 250);
+  const ret = (p) => c.map((x, i) => (i >= p ? Math.log(x / c[i - p]) : NaN));
+  // divergencias simples (precio hace extremo nuevo en 14, el oscilador no)
+  const div = A(0);
+  for (let i = 28; i < n; i++) {
+    const pl = Math.min(...l.slice(i - 13, i + 1)) === l[i], ph = Math.max(...h.slice(i - 13, i + 1)) === h[i];
+    const rmn = Math.min(...rsi.slice(i - 14, i)), rmx = Math.max(...rsi.slice(i - 14, i));
+    if (pl && rsi[i] > rmn + 3) div[i] = 1; else if (ph && rsi[i] < rmx - 3) div[i] = -1;
+  }
+  // la señal "vive" 5 sesiones después de producirse
+  const raw = div.slice(); for (let i = 1; i < n; i++) if (raw[i] === 0) { for (let j = i - 1; j >= Math.max(0, i - 5); j--) if (raw[j] !== 0) { div[i] = raw[j]; break; } }
+  // supertrend
+  const st = A(1), stl = A(); { let fu = NaN, fl = NaN; for (let i = 1; i < n; i++) { const a = atr[i]; if (!Number.isFinite(a)) continue; const hl2 = (h[i] + l[i]) / 2, ub = hl2 + 3 * a, lb = hl2 - 3 * a; fu = !Number.isFinite(fu) || ub < fu || c[i - 1] > fu ? ub : fu; fl = !Number.isFinite(fl) || lb > fl || c[i - 1] < fl ? lb : fl; st[i] = c[i] > fu ? 1 : c[i] < fl ? -1 : st[i - 1]; stl[i] = st[i] > 0 ? fl : fu; } }
+  return { n, t: bars.map((b) => b.t), o, h, l, c, v, atr, rsi, rsi2, macd, sig, mh, sk, sd, mid, bbu, bbl, s20, s50, s100, s200, pdi, mdi, adx, obv, mfi, vol20, volPct, volRatio, bbw, bbwPct,
+    hh60, ll60, hh250, ll250, r1: ret(1), r5: ret(5), r20: ret(20), r60: ret(60), r15z: c.map((x, i) => (i >= 15 ? Math.log(x / c[i - 15]) / ((dstd60[i] || NaN) * Math.sqrt(15)) : NaN)), div, st, stl };
+}
+
+// variables para gemelos y patrones (sin mirar al futuro)
+const FEATS = ['rsi', 'stoch', 'bbpos', 'bbwPct', 'd50', 'd200', 's50_200', 'mh', 'mhChg', 'adx', 'didiff', 'volPct', 'volRatio', 'rp60', 'rp250', 'dd250', 'r5', 'r15z', 'r20', 'r60', 'mfi', 'mkt'];
+function features(I, mkt) {
+  const n = I.n, F = {};
+  F.rsi = I.rsi; F.stoch = I.sk; F.bbpos = I.c.map((x, i) => (x - I.bbl[i]) / ((I.bbu[i] - I.bbl[i]) || NaN)); F.bbwPct = I.bbwPct;
+  F.d50 = I.c.map((x, i) => (x - I.s50[i]) / I.atr[i]); F.d200 = I.c.map((x, i) => (x - I.s200[i]) / I.atr[i]); F.s50_200 = I.s50.map((x, i) => x / I.s200[i] - 1);
+  F.mh = I.mh.map((x, i) => x / I.atr[i]); F.mhChg = I.mh.map((x, i) => (i >= 3 ? (x - I.mh[i - 3]) / I.atr[i] : NaN)); F.adx = I.adx; F.didiff = I.pdi.map((x, i) => x - I.mdi[i]);
+  F.volPct = I.volPct; F.volRatio = I.volRatio.map((x) => Math.min(x, 10));
+  F.rp60 = I.c.map((x, i) => (x - I.ll60[i]) / ((I.hh60[i] - I.ll60[i]) || NaN)); F.rp250 = I.c.map((x, i) => (x - I.ll250[i]) / ((I.hh250[i] - I.ll250[i]) || NaN));
+  F.dd250 = I.c.map((x, i) => x / I.hh250[i] - 1); F.r5 = I.r5; F.r15z = I.r15z; F.r20 = I.r20; F.r60 = I.r60; F.mfi = I.mfi;
+  F.mkt = I.t.map((t) => (mkt && mkt.has(t) ? mkt.get(t) : NaN));
+  // normalización: puntuación z con media y desviación EXPANDIDAS (solo pasado)
+  const Z = {};
+  FEATS.forEach((f) => {
+    const x = F[f], z = new Float32Array(n); let m = 0, s = 0, k = 0;
+    for (let i = 0; i < n; i++) {
+      const v = x[i];
+      if (Number.isFinite(v)) { k++; const d = v - m; m += d / k; s += d * (v - m); }
+      const sd = k > 30 ? Math.sqrt(s / (k - 1)) : NaN;
+      z[i] = Number.isFinite(v) && sd > 0 ? Math.max(-3, Math.min(3, (v - m) / sd)) : 0;
+    }
+    Z[f] = z;
+  });
+  return { F, Z };
+}
+
+// resultados futuros: retorno a cada plazo y etiqueta de triple barrera por perfil
+function outcomes(I) {
+  const n = I.n, fr = {}, lab = {}, th = {};
+  HZ.forEach((h) => { fr[h] = new Float32Array(n).fill(NaN); for (let i = 0; i + h < n; i++) fr[h][i] = Math.log(I.c[i + h] / I.c[i]); });
+  Object.entries(PROFILES).forEach(([k, p]) => {
+    const y = new Float32Array(n).fill(NaN), tt = new Float32Array(n).fill(NaN);
+    for (let i = 0; i + p.h < n; i++) {
+      const a = I.atr[i]; if (!Number.isFinite(a)) continue;
+      const U = I.c[i] + p.k * a, D = I.c[i] - p.k * a; let r = 0, t = p.h;
+      for (let j = i + 1; j <= i + p.h; j++) { const hu = I.h[j] >= U, hd = I.l[j] <= D; if (hu || hd) { r = hu && hd ? (I.c[j] >= I.c[i] ? 1 : -1) : hu ? 1 : -1; t = j - i; break; } }
+      y[i] = r; tt[i] = t;
+    }
+    lab[k] = y; th[k] = tt;
+  });
+  return { fr, lab, th };
+}
+
+// ------------------------------------------------------------------ panel por grupo
+function buildPanel(group, data) {
+  const rows = []; // filas: {a, i}
+  const P = { group, assets: [], Zrows: [], meta: [] };
+  data.forEach((d) => {
+    if (d.a.g !== group) return;
+    const k = P.assets.length; P.assets.push(d);
+    for (let i = 220; i < d.I.n; i++) { P.meta.push({ k, i, t: d.I.t[i] }); }
+  });
+  const m = P.meta.length, f = FEATS.length; P.X = new Float32Array(m * f);
+  P.meta.forEach((r, j) => { const Z = P.assets[r.k].Z; FEATS.forEach((ft, q) => { P.X[j * f + q] = Z[ft][r.i]; }); });
+  P.time = P.meta.map((r) => Date.parse(r.t));
+  void rows;
+  return P;
+}
+function dist2(X, j, q, f) { let s = 0; const o = j * f; for (let z = 0; z < f; z++) { const d = X[o + z] - q[z]; s += d * d; } return s; }
+
+function findTwins(P, qv, qTime, selfK, k = OPP.k, lagDays = 0) {
+  const f = FEATS.length, m = P.meta.length, cand = [];
+  const lim = qTime - lagDays * 864e5;
+  for (let j = 0; j < m; j++) {
+    const r = P.meta[j]; if (P.time[j] >= lim) continue;
+    if (r.k === selfK && qTime - P.time[j] < 30 * 864e5) continue;
+    let d = dist2(P.X, j, qv, f); if (r.k === selfK) d *= 0.85; cand.push([d, j]);
+  }
+  cand.sort((a, b) => a[0] - b[0]);
+  const picked = [], taken = {};
+  for (const [d, j] of cand) {
+    const r = P.meta[j]; const tk = taken[r.k] || (taken[r.k] = []);
+    if (tk.some((x) => Math.abs(x - r.i) < 7)) continue;
+    tk.push(r.i); picked.push({ j, d: Math.sqrt(d) }); if (picked.length >= k) break;
+  }
+  return picked;
+}
+
+function wilson(k, n, z = 1.96) { if (!n) return 0; const p = k / n, den = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return (c - m) / den; }
+const qtl = (arr, q) => { const a = arr.filter(Number.isFinite).sort((x, y) => x - y); if (!a.length) return NaN; const p = (a.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return a[lo] + (a[hi] - a[lo]) * (p - lo); };
+const plazoDe = (h) => (h <= 10 ? 'corto' : h <= 30 ? 'medio' : 'largo');
+const HLAB = { 5: '1 semana', 10: '2 semanas', 21: '1 mes', 63: '3 meses', 126: '6 meses' };
+
+// validación de los gemelos en el pasado → calibración (corrige el exceso de confianza)
+async function validateGroup(P, onTick) {
+  const f = FEATS.length, res = [];
+  const times = [...new Set(P.time)].sort((a, b) => a - b); const start = times[Math.floor(times.length * 0.5)];
+  const qs = []; P.meta.forEach((r, j) => { if (P.time[j] >= start && r.i % 12 === 0) qs.push(j); });
+  for (let z = 0; z < qs.length; z++) {
+    const j = qs[z], r = P.meta[j], d = P.assets[r.k];
+    const qv = Array.from(P.X.subarray(j * f, j * f + f));
+    const tw = findTwins(P, qv, P.time[j], r.k, OPP.k, 200);    // solo gemelos con resultado ya conocido
+    const row = { t: r.t, k: r.k, price: d.I.c[r.i] };
+    for (const [pk, p] of Object.entries(PROFILES)) {
+      const ys = tw.map((w) => P.assets[P.meta[w.j].k].O.lab[pk][P.meta[w.j].i]).filter(Number.isFinite);
+      const actual = d.O.lab[pk][r.i];
+      if (ys.length < 20 || !Number.isFinite(actual)) continue;
+      row[pk] = { pu: ys.filter((y) => y === 1).length / ys.length, pd: ys.filter((y) => y === -1).length / ys.length, y: actual, th: d.O.th[pk][r.i] };
+    }
+    for (const h of HZ) {
+      const ys = tw.map((w) => P.assets[P.meta[w.j].k].O.fr[h][P.meta[w.j].i]).filter(Number.isFinite);
+      const act = d.O.fr[h][r.i];
+      if (ys.length < 20 || !Number.isFinite(act)) continue;
+      row['h' + h] = { pu: ys.filter((y) => y > 0).length / ys.length, n: ys.length, act };
+    }
+    res.push(row);
+    if (z % 25 === 0) { onTick?.(z / qs.length); await sleep(0); }
+  }
+  return res;
+}
+function calibrator(val, key, side) {      // side: 'pu' (sube) o 'pd' (baja)
+  const pts = val.map((r) => r[key]).filter(Boolean).map((x) => [x[side], key.startsWith('h') ? (side === 'pu' ? +(x.act > 0) : +(x.act < 0)) : +(x.y === (side === 'pu' ? 1 : -1))]);
+  const base = pts.length ? pts.reduce((s, p) => s + p[1], 0) / pts.length : 0.5;
+  return (p) => { let k = 0, n = 0; for (const [x, y] of pts) if (Math.abs(x - p) <= 0.06) { k += y; n++; } return (k + 40 * base) / (n + 40); };
+}
+
+// ------------------------------------------------------------------ patrones validados
+const COND = {
+  'RSI en sobreventa (<30)': (F, i) => F.rsi[i] < 30, 'RSI en sobrecompra (>70)': (F, i) => F.rsi[i] > 70,
+  'RSI de 2 días extremo bajo (<10)': (F, i, I) => I.rsi2[i] < 10, 'RSI de 2 días extremo alto (>90)': (F, i, I) => I.rsi2[i] > 90,
+  'Precio sobre la media de 200': (F, i) => F.d200[i] > 0, 'Precio bajo la media de 200': (F, i) => F.d200[i] < 0,
+  'Media 50 sobre media 200 (tendencia alcista)': (F, i) => F.s50_200[i] > 0, 'Media 50 bajo media 200 (tendencia bajista)': (F, i) => F.s50_200[i] < 0,
+  'Precio >3 ATR por debajo de la media de 50': (F, i) => F.d50[i] < -3, 'Precio >4 ATR por encima de la media de 50': (F, i) => F.d50[i] > 4,
+  'Precio bajo la banda inferior de Bollinger': (F, i) => F.bbpos[i] < 0, 'Precio sobre la banda superior de Bollinger': (F, i) => F.bbpos[i] > 1,
+  'Bollinger muy comprimido (calma antes de movimiento)': (F, i) => F.bbwPct[i] < 0.10,
+  'Tendencia fuerte (ADX > 30)': (F, i) => F.adx[i] > 30, 'Mercado sin tendencia (ADX < 18)': (F, i) => F.adx[i] < 18,
+  'Volumen más del doble de lo normal': (F, i) => F.volRatio[i] > 2, 'Estocástico en suelo (<15)': (F, i) => F.stoch[i] < 15, 'Estocástico en techo (>85)': (F, i) => F.stoch[i] > 85,
+  'Divergencia alcista (RSI)': (F, i, I) => I.div[i] > 0, 'Divergencia bajista (RSI)': (F, i, I) => I.div[i] < 0,
+  'Caída >25% desde el máximo de 52 semanas': (F, i) => F.dd250[i] < -0.25, 'A menos de 3% del máximo de 52 semanas': (F, i) => F.dd250[i] > -0.03,
+  'Caída >10% en 20 días': (F, i) => F.r20[i] < Math.log(0.9), 'Subida >15% en 20 días': (F, i) => F.r20[i] > Math.log(1.15),
+  'Capitulación: caída >2,5σ en 15 sesiones': (F, i) => F.r15z[i] < -2.5, 'Euforia: subida >2,5σ en 15 sesiones': (F, i) => F.r15z[i] > 2.5,
+  'Supertrend alcista': (F, i, I) => I.st[i] > 0, 'Supertrend bajista': (F, i, I) => I.st[i] < 0,
+  'Volatilidad en mínimos (percentil <15)': (F, i) => F.volPct[i] < 0.15, 'Volatilidad extrema (percentil >90)': (F, i) => F.volPct[i] > 0.9,
+  'Bolsa (S&P 500) en tendencia alcista': (F, i) => F.mkt[i] === 1, 'Bolsa (S&P 500) en tendencia bajista': (F, i) => F.mkt[i] === 0,
+  'Flujo de dinero en sobreventa (MFI < 20)': (F, i) => F.mfi[i] < 20,
+  'MACD girando al alza desde negativo': (F, i) => F.mhChg[i] > 0 && F.mh[i] < 0, 'MACD girando a la baja desde positivo': (F, i) => F.mhChg[i] < 0 && F.mh[i] > 0,
+  'En mínimos de 60 días': (F, i) => F.rp60[i] < 0.05, 'En máximos de 60 días': (F, i) => F.rp60[i] > 0.95,
+  'Mecha de rechazo inferior larga (>1 ATR)': (F, i, I) => (Math.min(I.o[i], I.c[i]) - I.l[i]) / I.atr[i] > 1,
+  'Mecha de rechazo superior larga (>1 ATR)': (F, i, I) => (I.h[i] - Math.max(I.o[i], I.c[i])) / I.atr[i] > 1,
+};
+const CONDN = Object.keys(COND);
+const CEXPL = [
+  ['RSI de 2', 'El RSI de 2 días mide el impulso de las dos últimas sesiones. Por debajo de 10 indica una venta muy exagerada a muy corto plazo, que suele ir seguida de un rebote técnico.'],
+  ['RSI', 'El RSI mide la velocidad de las subidas frente a las bajadas (0-100). Por debajo de 30 se considera sobreventa (cayó demasiado rápido) y por encima de 70, sobrecompra.'],
+  ['media de 200', 'La media de 200 sesiones es la referencia de la tendencia de fondo. Estar por encima significa que el precio está en una fase alcista de largo plazo.'],
+  ['Media 50', 'Comparar la media de 50 con la de 200 indica si la tendencia de medio plazo acompaña a la de largo plazo.'],
+  ['media de 50', 'Mide cuánto se ha alejado el precio de su media de 50 sesiones, en unidades de su movimiento diario normal (ATR). Los alejamientos extremos tienden a corregirse.'],
+  ['Bollinger', 'Las bandas de Bollinger marcan el rango normal de precios. Salirse indica un exceso; que se estrechen indica una calma que suele preceder a un movimiento fuerte.'],
+  ['ADX', 'El ADX mide la FUERZA de la tendencia, no su dirección. Por encima de 30 la tendencia es fuerte; por debajo de 18 el mercado va de lado.'],
+  ['Volumen', 'Un volumen muy alto indica que entra mucha gente a la vez: suele marcar capitulaciones (finales de caída) o el inicio de un movimiento.'],
+  ['Estocástico', 'El estocástico indica dónde cierra el precio dentro de su rango de 14 días. En los extremos señala agotamiento.'],
+  ['Divergencia', 'Hay divergencia cuando el precio hace un nuevo extremo pero el impulso (RSI) no le acompaña. Suele anticipar un giro.'],
+  ['52 semanas', 'Mide la distancia al máximo del último año. Cerca del máximo hay fuerza; muy lejos, una corrección profunda.'],
+  ['Capitulación', 'El precio ha caído en 15 sesiones mucho más de lo que es normal para su volatilidad (más de 2,5 desviaciones). Suele ser venta por pánico y precede a rebotes.'],
+  ['Euforia', 'El precio ha subido en 15 sesiones mucho más de lo normal para su volatilidad. Suele preceder a pausas o correcciones.'],
+  ['en 20 días', 'Mide la caída o subida acumulada en el último mes de cotización.'],
+  ['Supertrend', 'El Supertrend es una línea de tendencia basada en la volatilidad. Indica si la tendencia de corto plazo es alcista o bajista.'],
+  ['Volatilidad', 'Compara cuánto se mueve el activo ahora con lo que se ha movido en su historia reciente (en percentiles).'],
+  ['S&P 500', 'Indica si la bolsa en general (el S&P 500) está por encima de su media de 200 sesiones. A los activos individuales les cuesta ir contra el mercado.'],
+  ['MFI', 'El MFI es un RSI que tiene en cuenta el volumen (flujo de dinero). Por debajo de 20 indica que el dinero ha salido en exceso.'],
+  ['MACD', 'El histograma del MACD mide el impulso. Cuando gira desde terreno negativo, el impulso bajista se está agotando.'],
+  ['60 días', 'Indica dónde está el precio dentro de su rango de los últimos 3 meses.'],
+  ['Mecha', 'Una mecha larga indica que el precio fue a un extremo y fue rechazado con fuerza dentro de la misma sesión.'],
+];
+const explainCond = (nm) => (CEXPL.find(([k]) => nm.toLowerCase().includes(k.toLowerCase())) || ['', ''])[1];
+
+function condBits(P) {   // matriz de condiciones del panel (bits)
+  const m = P.meta.length, B = {};
+  CONDN.forEach((c) => { B[c] = new Uint8Array(m); });
+  P.meta.forEach((r, j) => { const d = P.assets[r.k]; CONDN.forEach((c) => { try { if (COND[c](d.F, r.i, d.I)) B[c][j] = 1; } catch { /* */ } }); });
+  return B;
+}
+function searchPatterns(P, B, activeNames, maxActive = 12) {
+  const m = P.meta.length;
+  const freq = (c) => { let s = 0; const b = B[c]; for (let j = 0; j < m; j++) s += b[j]; return s / m; };
+  const act = activeNames.map((c) => [freq(c), c]).sort((a, b) => a[0] - b[0]).slice(0, maxActive).map((x) => x[1]);
+  if (act.length < 2) return [];
+  const times = P.time, sortedT = [...times].sort((a, b) => a - b), cut = sortedT[Math.floor(sortedT.length * 0.7)];
+  const base = {}; HZ.forEach((h) => { let k = 0, n = 0; P.meta.forEach((r) => { const v = P.assets[r.k].O.fr[h][r.i]; if (Number.isFinite(v)) { n++; if (v > 0) k++; } }); base[h] = k / n; });
+  const combos = []; const rec = (s, cur) => { if (cur.length >= 2) combos.push(cur.slice()); if (cur.length === 4) return; for (let x = s; x < act.length; x++) { cur.push(act[x]); rec(x + 1, cur); cur.pop(); } }; rec(0, []);
+  const found = [];
+  for (const cb of combos) {
+    const eps = [];
+    for (let j = 0; j < m; j++) {
+      let ok = 1; for (const c of cb) if (!B[c][j]) { ok = 0; break; }
+      if (!ok) continue;
+      const r = P.meta[j];
+      const prevOk = j > 0 && P.meta[j - 1].k === r.k && P.meta[j - 1].i === r.i - 1 && cb.every((c) => B[c][j - 1]);
+      if (!prevOk) eps.push(j);
+    }
+    if (eps.length < OPP.patMinTrain + OPP.patMinHold) continue;
+    for (const h of HZ) {
+      const valid = eps.filter((j) => Number.isFinite(P.assets[P.meta[j].k].O.fr[h][P.meta[j].i])).sort((a, b) => times[a] - times[b]);
+      const ind = []; let last = -Infinity; const gap = (h * 1.45 + 1) * 864e5;
+      for (const j of valid) if (times[j] >= last + gap) { ind.push(j); last = times[j]; }
+      const tr = ind.filter((j) => times[j] < cut), ho = ind.filter((j) => times[j] >= cut);
+      if (tr.length < OPP.patMinTrain || ho.length < OPP.patMinHold) continue;
+      for (const side of [1, -1]) {
+        const win = (j) => side * P.assets[P.meta[j].k].O.fr[h][P.meta[j].i] > 0;
+        const hTr = tr.filter(win).length / tr.length, hHo = ho.filter(win).length / ho.length;
+        if (hTr < OPP.minHit || hHo < 0.8) continue;
+        const kAll = ind.filter(win).length, n = ind.length, lb = wilson(kAll, n), b = side === 1 ? base[h] : 1 - base[h];
+        if (lb < OPP.minLb || kAll / n - b < 0.15) continue;
+        const rets = ind.map((j) => P.assets[P.meta[j].k].O.fr[h][P.meta[j].i]);
+        found.push({ fuente: 'Patrón validado', condiciones: cb, direccion: side === 1 ? 'SUBIDA' : 'BAJADA', h, plazo: plazoDe(h), etiqueta: HLAB[h],
+          prob: kAll / n, lb, n, acierto_descubrimiento: hTr, n_descubrimiento: tr.length, acierto_validacion: hHo, n_validacion: ho.length, tasa_normal: b,
+          'ret_med_%': 100 * Math.expm1(qtl(rets, 0.5)), 'ret_p10_%': 100 * Math.expm1(qtl(rets, 0.1)), 'ret_p90_%': 100 * Math.expm1(qtl(rets, 0.9)),
+          _idx: ind, casos: ind.map((j) => { const r = P.meta[j], d = P.assets[r.k], v = d.O.fr[h][r.i]; return { fecha: r.t, activo: d.a.n, precio: d.I.c[r.i], 'ret_%': 100 * Math.expm1(v), acierto: side * v > 0, periodo: times[j] < cut ? 'descubrimiento' : 'validación' }; }).reverse() });
+      }
+    }
+  }
+  found.sort((a, b) => b.lb - a.lb || a.condiciones.length - b.condiciones.length);
+  const kept = [];
+  for (const f of found) { if (kept.some((k) => k.direccion === f.direccion && k.plazo === f.plazo && k.condiciones.every((c) => f.condiciones.includes(c)))) continue; kept.push(f); if (kept.length >= 6) break; }
+  return kept;
+}
+
+// ------------------------------------------------------------------ suelos y techos
+const FW = { pivote: 1.0, volumen: 1.0, media: 0.7, fibonacci: 0.6, vwap: 0.7, periodo: 0.8, redondo: 0.4 };
+function findLevels(I, upto = I.n) {
+  const s = Math.max(0, upto - 500), e = upto; if (e - s < 60) return [];
+  const price = I.c[e - 1], a = I.atr[e - 1] || (price * 0.02), C = [];
+  for (const [w, ex] of [[5, 0], [10, 0.2], [20, 0.4], [50, 0.7]]) {
+    for (let i = s + w; i < e - w; i++) {
+      let isH = true, isL = true;
+      for (let j = i - w; j <= i + w; j++) { if (I.h[j] > I.h[i]) isH = false; if (I.l[j] < I.l[i]) isL = false; if (!isH && !isL) break; }
+      if (isH) C.push([I.h[i], 'pivote', `pivote:${w}`, ex]); if (isL) C.push([I.l[i], 'pivote', `pivote:${w}`, ex]);
+    }
+  }
+  let lo = Infinity, hi = -Infinity, iLo = s, iHi = s; for (let i = s; i < e; i++) { if (I.l[i] < lo) { lo = I.l[i]; iLo = i; } if (I.h[i] > hi) { hi = I.h[i]; iHi = i; } }
+  const bins = 60, vp = new Array(bins).fill(0); let vt = 0;
+  for (let i = s; i < e; i++) { const tp = (I.h[i] + I.l[i] + I.c[i]) / 3; const b = Math.min(bins - 1, Math.max(0, Math.floor((tp - lo) / ((hi - lo) / bins)))); vp[b] += I.v[i] || 1; vt += I.v[i] || 1; }
+  if (vt > 0 && hi > lo) {
+    const cen = (b) => lo + (b + 0.5) * (hi - lo) / bins; const sm = vp.map((x, i) => (vp[i - 1] || x) / 3 + x / 3 + (vp[i + 1] || x) / 3); const p70 = [...sm].sort((x, y) => x - y)[Math.floor(bins * 0.7)];
+    for (let b = 1; b < bins - 1; b++) if (sm[b] > sm[b - 1] && sm[b] >= sm[b + 1] && sm[b] > p70) C.push([cen(b), 'volumen', 'volumen:nodo', 0]);
+    C.push([cen(vp.indexOf(Math.max(...vp))), 'volumen', 'volumen:POC', 0.5]);
+  }
+  [[50, I.s50, 0], [100, I.s100, 0], [200, I.s200, 0.3]].forEach(([nn, arr, ex]) => { if (Number.isFinite(arr[e - 1])) C.push([arr[e - 1], 'media', `media:SMA${nn}`, ex]); });
+  const rng = hi - lo, upLeg = iLo < iHi;
+  [0.382, 0.5, 0.618, 0.786].forEach((r) => C.push([upLeg ? hi - r * rng : lo + r * rng, 'fibonacci', `fibonacci:${(r * 100).toFixed(1)}%`, r === 0.618 ? 0.2 : 0]));
+  const vwap = (from) => { let pv = 0, vv = 0; for (let i = from; i < e; i++) { const tp = (I.h[i] + I.l[i] + I.c[i]) / 3, w = I.v[i] || 1; pv += tp * w; vv += w; } return pv / vv; };
+  C.push([vwap(iLo), 'vwap', 'vwap:desde mínimo', 0.2]); C.push([vwap(iHi), 'vwap', 'vwap:desde máximo', 0.2]);
+  let h52 = -Infinity, l52 = Infinity; for (let i = Math.max(0, e - 250); i < e; i++) { h52 = Math.max(h52, I.h[i]); l52 = Math.min(l52, I.l[i]); }
+  C.push([h52, 'periodo', 'periodo:máx 52s', 0.4]); C.push([l52, 'periodo', 'periodo:mín 52s', 0.4]);
+  const mag = Math.pow(10, Math.floor(Math.log10(price)));
+  [mag, mag / 2, mag / 4].forEach((st) => { if (st < a * 0.8) return; const b0 = Math.floor(price / st) * st; [b0 - st, b0, b0 + st, b0 + 2 * st].forEach((x) => C.push([x, 'redondo', 'redondo', 0])); });
+  const cand = C.filter((x) => Number.isFinite(x[0]) && x[0] > price * 0.4 && x[0] < price * 2.5 && Math.abs(x[0] - price) <= 12 * a).sort((x, y) => x[0] - y[0]);
+  const cl = []; cand.forEach((x) => { if (cl.length && x[0] - cl[cl.length - 1][cl[cl.length - 1].length - 1][0] <= 0.6 * a) cl[cl.length - 1].push(x); else cl.push([x]); });
+  const levels = cl.map((g) => {
+    const w = g.map((x) => FW[x[1]] + x[3]); const p = g.reduce((s2, x, i) => s2 + x[0] * w[i], 0) / w.reduce((s2, x) => s2 + x, 0);
+    const fams = new Set(g.map((x) => x[1])), srcs = new Set(g.map((x) => x[2]));
+    let sT = 0, rT = 0, last = 9999, prevS = false, prevR = false;
+    for (let i = s; i < e; i++) {
+      const sup = Math.abs(I.l[i] - p) <= 0.35 * a && I.c[i] > p, res = Math.abs(I.h[i] - p) <= 0.35 * a && I.c[i] < p;
+      if (sup && !prevS) sT++; if (res && !prevR) rT++; if (sup || res) last = e - 1 - i; prevS = sup; prevR = res;
+    }
+    const famScore = [...fams].reduce((s2, f) => s2 + FW[f], 0), extra = Math.max(...g.map((x) => x[3])), rec = last < 9999 ? Math.exp(-last / 120) : 0;
+    const raw = 18 * famScore + 6 * Math.min(sT + rT, 6) + 5 * Math.min(Math.min(sT, rT), 3) + 12 * rec + 10 * extra;
+    return { precio: p, tipo: p < price ? 'suelo' : 'techo', fuerza: Math.round(100 * (1 - Math.exp(-raw / 75))), confluencia: fams.size, familias: [...fams], metodos: [...srcs].sort(),
+      toques: sT + rT, flips: Math.min(sT, rT), ultimo_toque_hace: last, distancia_atr: (p - price) / a };
+  });
+  const pick = (lst) => { const f = lst.filter((x) => x.fuerza >= 25); return (f.length ? f : lst).slice(0, 4); };
+  return pick(levels.filter((x) => x.tipo === 'suelo').sort((x, y) => y.precio - x.precio)).concat(pick(levels.filter((x) => x.tipo === 'techo').sort((x, y) => x.precio - y.precio)));
+}
+function strongestNear(levels, kind, maxAtr = 3) {
+  const l = levels.filter((x) => x.tipo === kind && Math.abs(x.distancia_atr) <= maxAtr);
+  if (l.length) return l.reduce((a, b) => (b.fuerza > a.fuerza ? b : a));
+  const all = levels.filter((x) => x.tipo === kind); if (!all.length) return null;
+  return kind === 'suelo' ? all.reduce((a, b) => (b.precio > a.precio ? b : a)) : all.reduce((a, b) => (b.precio < a.precio ? b : a));
+}
+function checklist(I, lv, kind, macroRisk, i = I.n - 1) {
+  const s = kind === 'suelo' ? 1 : -1, a = I.atr[i], r0 = Math.max(0, i - 10);
+  const idx = []; for (let j = r0; j <= i; j++) idx.push(j);
+  const last5 = idx.slice(-5), touched = last5.filter((j) => Math.abs((s === 1 ? I.l[j] : I.h[j]) - lv.precio) <= 0.5 * a);
+  const wick = (j) => (s === 1 ? Math.min(I.o[j], I.c[j]) - I.l[j] : I.h[j] - Math.max(I.o[j], I.c[j]));
+  const rs = I.rsi.slice(i - 7, i + 1), sk = I.sk.slice(i - 4, i + 1);
+  return {
+    'Confluencia: ≥3 métodos independientes coinciden': lv.confluencia >= 3,
+    'Historial: el nivel ya frenó al precio ≥2 veces': lv.toques >= 2,
+    'Rechazo: mecha larga (>0,5 ATR) en la zona': touched.some((j) => wick(j) > 0.5 * a),
+    'Divergencia de RSI a favor': I.div[i] === s,
+    'RSI sale de sobreventa/sobrecompra': s === 1 ? Math.min(...rs) < 32 && I.rsi[i] > 32 : Math.max(...rs) > 68 && I.rsi[i] < 68,
+    'Estocástico cruza desde el extremo': s === 1 ? Math.min(...sk) < 20 && I.sk[i] > I.sd[i] : Math.max(...sk) > 80 && I.sk[i] < I.sd[i],
+    'Volumen de agotamiento/capitulación en el toque': last5.some((j) => I.volRatio[j] > 1.7),
+    'Cierre recuperando el nivel (2 cierres del lado bueno)': [i - 1, i].every((j) => s * (I.c[j] - lv.precio) > 0),
+    'Momentum (MACD) girando a favor': s * (I.mh[i] - I.mh[i - 3]) > 0,
+    'Estructura: mínimo más alto / máximo más bajo': s === 1 ? Math.min(...I.l.slice(i - 2, i + 1)) > Math.min(...I.l.slice(r0, i - 2)) : Math.max(...I.h.slice(i - 2, i + 1)) < Math.max(...I.h.slice(r0, i - 2)),
+    'Tendencia de fondo a favor (precio vs SMA200)': Number.isFinite(I.s200[i]) && s * (I.c[i] - I.s200[i]) > 0,
+    'Sin evento macro de alto impacto inminente': !macroRisk,
+  };
+}
+// estudio histórico de visitas a niveles: ¿cuántas veces aguantaron según las pruebas superadas?
+function levelStudy(I) {
+  const ev = [];
+  for (let i = 260; i < I.n - 15; i += 4) {
+    const a = I.atr[i]; if (!Number.isFinite(a)) continue;
+    const lv = findLevels(I, i + 1);
+    for (const kind of ['suelo', 'techo']) {
+      const L = strongestNear(lv, kind, 1.5); if (!L) continue;
+      const probe = kind === 'suelo' ? I.l[i] : I.h[i]; if (Math.abs(probe - L.precio) > a) continue;
+      const s = kind === 'suelo' ? 1 : -1; let y = null;
+      for (let j = i + 1; j < Math.min(I.n, i + 16); j++) {
+        if (s * (I.c[j] - L.precio) < -0.5 * a) { y = 0; break; }
+        if (s * ((s === 1 ? I.h[j] : I.l[j]) - L.precio) >= 1.5 * a) { y = 1; break; }
+      }
+      if (y === null) continue;
+      const nc = Object.values(checklist(I, L, kind, false, i)).filter(Boolean).length;
+      ev.push({ kind, nc, f: L.fuerza, y });
+    }
+  }
+  return ev;
+}
+function holdProb(events, kind, nc, fuerza) {
+  const all = events.filter((e) => e.kind === kind); const base = all.length ? all.reduce((s, e) => s + e.y, 0) / all.length : 0.6;
+  const near = all.filter((e) => Math.abs(e.nc - nc) <= 1 && Math.abs(e.f - fuerza) <= 25);
+  const k = near.reduce((s, e) => s + e.y, 0);
+  return { p: Math.min(0.95, Math.max(0.05, (k + 25 * base) / (near.length + 25))), base, n: near.length };
+}
+function analyzeLevel(I, levels, kind, events, macroRisk) {
+  const lv = strongestNear(levels, kind, 3); if (!lv) return null;
+  const i = I.n - 1, a = I.atr[i], price = I.c[i];
+  const tests = checklist(I, lv, kind, macroRisk), nOk = Object.values(tests).filter(Boolean).length;
+  let { p, base } = holdProb(events, kind, nOk, lv.fuerza);
+  if (macroRisk) p = 0.5 + (p - 0.5) * 0.8;
+  const testing = Math.abs((kind === 'suelo' ? I.l[i] : I.h[i]) - lv.precio) <= a, near = Math.abs(price - lv.precio) <= 2 * a;
+  const certP = Math.max(0.70, base + 0.10), probP = Math.max(0.58, base + 0.04), weakP = Math.min(0.45, base - 0.12);
+  const estado = !near ? 'A DISTANCIA' : p >= certP && nOk >= 8 ? 'CERTIFICADO' : p >= probP && nOk >= 6 ? 'PROBABLE' : p < weakP ? 'DÉBIL' : testing ? 'EN PRUEBA' : 'SIN CONFIRMAR';
+  const others = levels.filter((x) => x.tipo === kind && x !== lv && (kind === 'suelo' ? x.precio < lv.precio : x.precio > lv.precio)).sort((x, y) => (kind === 'suelo' ? y.precio - x.precio : x.precio - y.precio));
+  const oppL = levels.filter((x) => x.tipo !== kind).sort((x, y) => (kind === 'suelo' ? x.precio - y.precio : y.precio - x.precio))[0];
+  const s = kind === 'suelo' ? 1 : -1;
+  return { tipo: kind, precio: lv.precio, estado, p_aguanta: p, p_rompe: 1 - p, pruebas_ok: nOk, pruebas_total: 12, pruebas: tests, nivel: lv, probando_ahora: testing, tasa_normal: base,
+    si_aguanta_va_a: oppL ? oppL.precio : lv.precio + s * 3 * a, si_rompe_va_a: others[0] ? others[0].precio : lv.precio - s * 3 * a, 'distancia_%': 100 * (lv.precio / price - 1) };
+}
+
+// ------------------------------------------------------------------ lecturas explicadas
+const WHAT = {
+  'Tendencia (medias 50/200)': 'Las medias móviles suavizan el precio. Si la de 50 días está sobre la de 200, la tendencia de fondo es alcista ("cruce dorado"); si está debajo, bajista ("cruce de la muerte").',
+  'RSI (14)': 'Índice de fuerza relativa, de 0 a 100. Mide la velocidad de las subidas frente a las bajadas. Por encima de 70 hay sobrecompra (subió muy rápido) y por debajo de 30, sobreventa (cayó muy rápido).',
+  'MACD': 'Diferencia entre dos medias exponenciales (12 y 26). Si cruza por encima de su línea de señal, el impulso gira al alza; si cruza por debajo, a la baja. El histograma mide la fuerza del giro.',
+  'Estocástico': 'Dónde cierra el precio dentro de su rango de 14 días (0-100). Por encima de 80 está cerca de los máximos y por debajo de 20, cerca de los mínimos.',
+  'Bandas de Bollinger': 'Una media de 20 días ± 2 desviaciones. El precio pasa ~95% del tiempo dentro. Bandas estrechas = calma que suele preceder a un movimiento fuerte.',
+  'ADX (fuerza de tendencia)': 'Mide si hay tendencia, no su dirección. Por debajo de 20 el mercado va de lado, por encima de 25 hay tendencia clara y por encima de 40, muy fuerte.',
+  'ATR (volatilidad diaria)': 'Rango medio verdadero: cuánto se mueve el activo en un día normal. Sirve para poner stops y objetivos realistas.',
+  'Volatilidad histórica': 'Desviación de los rendimientos de 20 días, anualizada y comparada con su propio historial (en percentil).',
+  'Volumen': 'Cuántas unidades se negocian. Un movimiento con volumen alto es más fiable que uno sin volumen.',
+  'MFI': 'Un RSI que incluye el volumen ("flujo de dinero"). Por encima de 80 hay sobrecompra y por debajo de 20, sobreventa.',
+  'Supertrend': 'Línea de seguimiento basada en el ATR. Cambia de color cuando la tendencia se da la vuelta y se usa mucho como stop dinámico.',
+  'Divergencias': 'Cuando el precio hace un mínimo más bajo pero el RSI hace un mínimo más alto (alcista), o al revés (bajista). Suelen anticipar giros.',
+};
+function readings(I) {
+  const i = I.n - 1, p = i - 1, c = I.c[i], out = []; const f1 = (v, d = 1) => (Number.isFinite(v) ? v.toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—');
+  const add = (n, v, t, b) => out.push({ nombre: n, valor: v, que_es: WHAT[n] || '', lectura: t, sesgo: b });
+  if (Number.isFinite(I.s200[i])) { const up = I.s50[i] > I.s200[i], ab = c > I.s200[i]; add('Tendencia (medias 50/200)', `${f1(I.s50[i], 2)} / ${f1(I.s200[i], 2)}`, `Tendencia de fondo ${up ? 'ALCISTA: media 50 sobre la 200' : 'BAJISTA: media 50 bajo la 200'}; el precio está ${ab ? 'por encima' : 'por debajo'} de la media de 200 (${f1(100 * (c / I.s200[i] - 1))}%).`, up === ab ? (up ? 1 : -1) : 0); }
+  const r = I.rsi[i]; add('RSI (14)', f1(r), r > 70 ? 'Sobrecompra: subió muy rápido, riesgo de corrección o pausa.' : r < 30 ? 'Sobreventa: cayó muy rápido, posible rebote.' : r > 55 ? 'Zona alcista sin excesos.' : r < 45 ? 'Zona bajista sin excesos.' : 'Neutral.', r > 75 ? -1 : r < 28 ? 1 : r > 55 ? 1 : r < 45 ? -1 : 0);
+  const cu = I.macd[p] < I.sig[p] && I.macd[i] > I.sig[i], cd = I.macd[p] > I.sig[p] && I.macd[i] < I.sig[i], hu = I.mh[i] > I.mh[p];
+  add('MACD', f1(I.mh[i], 3), cu ? '¡Cruce alcista hoy! El impulso gira al alza.' : cd ? '¡Cruce bajista hoy! El impulso gira a la baja.' : `Impulso ${I.mh[i] > 0 ? 'alcista' : 'bajista'} que se está ${(I.mh[i] > 0) === hu ? 'fortaleciendo' : 'debilitando'}.`, cu || (I.mh[i] > 0 && hu) ? 1 : cd || (I.mh[i] < 0 && !hu) ? -1 : 0);
+  const k = I.sk[i]; add('Estocástico', f1(k), k > 80 ? 'En la parte alta del rango.' : k < 20 ? 'En la parte baja del rango.' : 'En mitad del rango.', k < 25 && k > I.sd[i] ? 1 : k > 75 && k < I.sd[i] ? -1 : 0);
+  const pos = (c - I.bbl[i]) / (I.bbu[i] - I.bbl[i]); add('Bandas de Bollinger', `${Math.round(100 * pos)}%`, pos > 1 ? 'Precio fuera de la banda superior: extensión fuerte.' : pos < 0 ? 'Precio bajo la banda inferior: extensión bajista fuerte.' : `Precio al ${Math.round(100 * pos)}% del canal.`, pos > 1.05 ? -1 : pos < -0.05 ? 1 : 0);
+  const ax = I.adx[i], dir = I.pdi[i] > I.mdi[i] ? 'alcista' : 'bajista'; add('ADX (fuerza de tendencia)', f1(ax), ax < 20 ? 'Sin tendencia: mercado lateral, mejor operar rangos.' : `Tendencia ${dir} ${ax > 40 ? 'muy fuerte' : 'clara'}.`, ax < 20 ? 0 : dir === 'alcista' ? 1 : -1);
+  add('ATR (volatilidad diaria)', f1(I.atr[i], 2), `Un día normal mueve ±${f1(100 * I.atr[i] / c)}% (${f1(I.atr[i], 2)}).`, 0);
+  const vp = I.volPct[i]; add('Volatilidad histórica', `P${Math.round(100 * vp)}`, `Volatilidad anualizada ${f1(100 * I.vol20[i], 0)}%, ${vp > 0.8 ? 'más alta que el 80% de su historia: movimientos bruscos, reduce el tamaño.' : vp < 0.2 ? 'más baja que el 80% de su historia: calma que suele preceder a un movimiento grande.' : 'en niveles normales.'}`, 0);
+  const vr = I.volRatio[i]; if (I.v[i] > 0) add('Volumen', `${f1(vr)}×`, vr > 1.5 ? `Volumen ${f1(vr)}× la media en un día ${c > I.c[p] ? 'alcista' : 'bajista'}: movimiento con convicción.` : vr < 0.7 ? 'Volumen bajo: movimiento poco fiable.' : 'Volumen normal.', vr > 1.5 ? (c > I.c[p] ? 1 : -1) : 0);
+  if (I.v[i] > 0) { const m = I.mfi[i]; add('MFI', f1(m), m > 80 ? 'Sobrecompra con dinero.' : m < 20 ? 'Sobreventa con dinero.' : 'Neutral.', m > 85 ? -1 : m < 15 ? 1 : 0); }
+  add('Supertrend', f1(I.stl[i], 2), `${I.st[i] !== I.st[p] ? '¡Cambio de tendencia hoy! ' : ''}Tendencia ${I.st[i] > 0 ? 'alcista' : 'bajista'}; stop dinámico en ${f1(I.stl[i], 2)}.`, I.st[i] > 0 ? 1 : -1);
+  add('Divergencias', I.div[i] > 0 ? 'alcista' : I.div[i] < 0 ? 'bajista' : 'ninguna', I.div[i] > 0 ? 'Divergencia alcista reciente: el precio cae pero el impulso no lo confirma.' : I.div[i] < 0 ? 'Divergencia bajista reciente: el precio sube pero el impulso no lo confirma.' : 'Sin divergencias recientes.', I.div[i]);
+  return out;
+}
+
+// ------------------------------------------------------------------ catalizadores
+function sessionsToDate(n, crypto, from = new Date()) { const d = new Date(from); let k = 0; while (k < Math.round(n)) { d.setDate(d.getDate() + 1); if (crypto || (d.getDay() && d.getDay() !== 6)) k++; } return d.toISOString().slice(0, 10); }
+function catalysts(a, I, earnings, macro) {
+  const td = new Date(today() + 'T12:00:00'), out = [];
+  const add = (f, titulo, tipo, impacto, explicacion, sesgo = 0) => { const dias = Math.round((new Date(f + 'T12:00:00') - td) / 864e5); if (dias >= 0 && dias <= 150) out.push({ fecha: f, dias, titulo, tipo, impacto, explicacion, sesgo }); };
+  FOMC.forEach((f) => add(f, 'Decisión de tipos de la Fed', 'macro', 'ALTO', 'Es el evento que más mueve a todos los activos. Un tono duro presiona a la tecnología, las cripto y el oro; un tono suave les da impulso.' + (FOMC_PROJ.has(f) ? ' Incluye nuevas proyecciones (el "dot plot") y rueda de prensa.' : '')));
+  (macro || []).forEach((e) => add(e.fecha.slice(0, 10), `${e.evento} (${e.pais})`, 'macro', 'ALTO', e.explicacion || 'Dato macroeconómico de alto impacto.'));
+  if (a.g === 'tech') {
+    if (earnings[a.t]) add(earnings[a.t], 'Presentación de resultados', 'empresa', 'ALTO', 'Es el catalizador individual más fuerte: el precio puede saltar entre un 5% y un 15% en una sola sesión. Importa más la previsión del próximo trimestre que el dato en sí.');
+    ['NVDA', 'MSFT', 'AVGO', 'TSM', 'MU'].forEach((L) => { if (L !== a.t && earnings[L]) add(earnings[L], `Resultados de ${L} (arrastra al sector)`, 'sector', 'MEDIO', `Lo que diga ${L} sobre la demanda de chips e IA mueve a todo el sector.`); });
+  }
+  for (let k = 0; k < 4; k++) {
+    const y = td.getFullYear() + Math.floor((td.getMonth() + k) / 12), m = (td.getMonth() + k) % 12;
+    if (a.g !== 'crypto') { const d = new Date(y, m, 15, 12); d.setDate(15 + ((5 - d.getDay() + 7) % 7)); const q = [2, 5, 8, 11].includes(m); add(d.toISOString().slice(0, 10), q ? 'Cuádruple hechicería (vencimiento trimestral)' : 'Vencimiento mensual de opciones', 'mercado', q ? 'MEDIO' : 'BAJO', 'Hay mucho volumen y movimientos "imantados" hacia precios redondos los días previos; tras el vencimiento, el precio queda más libre.'); }
+    else { const d = new Date(y, m + 1, 0, 12); d.setDate(d.getDate() - ((d.getDay() - 5 + 7) % 7)); add(d.toISOString().slice(0, 10), 'Vencimiento mensual de opciones cripto (Deribit)', 'mercado', 'BAJO', 'Suele haber volatilidad alrededor del "max pain" de las opciones.'); }
+  }
+  if (a.g === 'crypto') { const dd = Math.round((new Date(HALVING) - td) / 864e5); out.push({ fecha: HALVING, dias: dd, titulo: 'Halving de Bitcoin (estimado)', tipo: 'cripto', impacto: dd < 365 ? 'ALTO' : 'MEDIO', explicacion: 'La emisión de nuevos bitcoins se reduce a la mitad. En ciclos anteriores, los 12-18 meses posteriores fueron muy alcistas (solo hay 4 ciclos de muestra).', sesgo: 1 }); }
+  // estacionalidad
+  const mret = {}; for (let i = 1; i < I.n; i++) { const m0 = I.t[i - 1].slice(0, 7), m1 = I.t[i].slice(0, 7); if (m0 !== m1) { (mret[m0] = mret[m0] || {}).end = I.c[i - 1]; (mret[m1] = mret[m1] || {}).start = I.c[i - 1]; } }
+  const bym = {}; Object.entries(mret).forEach(([k, v]) => { if (v.start && v.end) { const mm = +k.slice(5, 7); (bym[mm] = bym[mm] || []).push(v.end / v.start - 1); } });
+  [0, 1].forEach((off) => { const mm = (td.getMonth() + off) % 12 + 1, arr = bym[mm] || []; if (arr.length < 4) return; const pos = arr.filter((x) => x > 0).length / arr.length, avg = arr.reduce((s2, x) => s2 + x, 0) / arr.length;
+    if (pos >= 0.7 || pos <= 0.3) { const f = off ? new Date(td.getFullYear() + (mm < td.getMonth() + 1 ? 1 : 0), mm - 1, 1, 12).toISOString().slice(0, 10) : today(); add(f, `Estacionalidad de ${MONTHS[mm - 1]}: históricamente ${pos >= 0.7 ? 'alcista' : 'bajista'}`, 'estacional', 'BAJO', `En ${arr.length} años, ${MONTHS[mm - 1]} cerró en positivo el ${Math.round(100 * pos)}% de las veces (media ${(100 * avg).toFixed(1)}%).`, pos >= 0.7 ? 1 : -1); } });
+  // técnicos
+  const i = I.n - 1;
+  if (I.bbwPct[i] < 0.1) add(today(), 'Compresión de volatilidad (squeeze)', 'técnico', 'ALTO', 'Las bandas de Bollinger están en el 10% más estrecho del año. Suele preceder a un movimiento fuerte en los próximos días; la dirección la marca la ruptura.');
+  if (Number.isFinite(I.s200[i])) { const gap = I.s50[i] - I.s200[i], sp = (I.s50[i] - I.s50[i - 5]) / 5 - (I.s200[i] - I.s200[i - 5]) / 5; if (sp && Math.sign(gap) !== Math.sign(sp)) { const d = -gap / sp; if (d > 0 && d <= 25) add(sessionsToDate(d, a.g === 'crypto'), gap < 0 ? 'Cruce dorado inminente' : 'Cruce de la muerte inminente', 'técnico', 'MEDIO', `La media de 50 se acerca a la de 200 y podría cruzarla en unas ${Math.round(d)} sesiones. ${gap < 0 ? 'Es una señal alcista de largo plazo muy seguida.' : 'Es una señal bajista de largo plazo muy seguida.'}`, gap < 0 ? 1 : -1); } }
+  if (I.c[i] >= I.hh250[i] * 0.97) add(today(), 'Ataque a máximos de 52 semanas', 'técnico', 'MEDIO', 'Está muy cerca del máximo anual. Si lo rompe con volumen, no le queda resistencia encima y suele acelerar.', 1);
+  if (I.c[i] <= I.ll250[i] * 1.03) add(today(), 'Prueba de mínimos de 52 semanas', 'técnico', 'MEDIO', 'Está muy cerca del mínimo anual. Romperlo abre más caídas; aguantarlo suele formar un doble suelo.', -1);
+  return out.sort((x, y) => x.dias - y.dias || ['ALTO', 'MEDIO', 'BAJO'].indexOf(x.impacto) - ['ALTO', 'MEDIO', 'BAJO'].indexOf(y.impacto));
+}
+
+// ------------------------------------------------------------------ clima de mercado
+function climate(spy, data) {
+  const f = []; let sc = 0; const add = (p, t) => { sc += p; f.push({ puntos: p, texto: t }); };
+  if (spy) { const i = spy.n - 1, a = spy.c[i] > spy.s200[i], b = spy.c[i] > spy.s50[i]; add(a && b ? 25 : a ? 8 : b ? -10 : -25, `S&P 500 ${a && b ? 'en tendencia alcista sana.' : a ? 'alcista de fondo pero corrigiendo.' : b ? 'rebotando dentro de una tendencia bajista.' : 'en tendencia bajista.'}`);
+    const vp = spy.volPct[i]; add(vp < 0.3 ? 20 : vp < 0.7 ? 5 : vp < 0.9 ? -15 : -30, `Volatilidad de la bolsa ${vp < 0.3 ? 'baja: mercado tranquilo.' : vp < 0.7 ? 'normal.' : vp < 0.9 ? 'alta: nerviosismo.' : 'extrema: pánico.'}`);
+    const r = spy.c[i] / spy.c[i - 20] - 1; add(r > 0.03 ? 10 : r < -0.05 ? -15 : 0, `Bolsa ${r >= 0 ? '+' : ''}${(100 * r).toFixed(1)}% en un mes.`); }
+  const btc = data.find((d) => d.a.t === 'BTC-USD'); if (btc) { const I = btc.I, i = I.n - 1, up = I.c[i] > I.s200[i]; add(up ? 8 : -8, `Bitcoin ${up ? 'sobre' : 'bajo'} su media de 200: apetito por el riesgo ${up ? 'presente' : 'débil'}.`); }
+  const gold = data.find((d) => d.a.t === 'XAU'); let goldUp = false; if (gold) { const I = gold.I, i = I.n - 1; goldUp = I.c[i] > I.s50[i]; f.push({ puntos: 0, texto: `Oro ${goldUp ? 'fuerte' : 'débil'} (frente a su media de 50).` }); }
+  sc = Math.max(-100, Math.min(100, sc));
+  const [icono, estado] = sc >= 35 ? ['☀️', 'Favorable al riesgo'] : sc >= 10 ? ['🌤️', 'Mayormente favorable'] : sc > -10 ? ['⛅', 'Mixto'] : sc > -35 ? ['🌧️', 'Defensivo'] : ['⛈️', 'Tormenta'];
+  return { score: sc, icono, estado, factores: f, por_grupo: { tech: sc > 10 ? 'a favor' : sc < -10 ? 'en contra' : 'neutral', crypto: sc > 10 ? 'a favor' : sc < -10 ? 'en contra' : 'neutral', metales: goldUp || sc < -25 ? 'a favor' : 'neutral' } };
+}
+
+// ------------------------------------------------------------------ análisis de un activo
+function analyzeAsset(ctx, d) {
+  const { a, I, F, Z, O } = d; const P = ctx.panels[a.g], k = P.assets.indexOf(d), i = I.n - 1, price = I.c[i], atr = I.atr[i], atrPx = atr / price, crypto = a.g === 'crypto';
+  const qv = FEATS.map((f) => Z[f][i]);
+  const tw = findTwins(P, qv, Date.parse(I.t[i]) + 864e5, k, OPP.k, 0);
+  const cal = ctx.cal[a.g];
+  // perfiles (probabilidad de triple barrera a partir de los gemelos, calibrada con su historial)
+  const perfiles = {};
+  Object.entries(PROFILES).forEach(([pk, pr]) => {
+    const ys = tw.map((w) => P.assets[P.meta[w.j].k].O.lab[pk][P.meta[w.j].i]).filter(Number.isFinite);
+    const n = ys.length || 1, ru = ys.filter((y) => y === 1).length / n, rd = ys.filter((y) => y === -1).length / n;
+    let pu = cal[pk + 'u'] ? cal[pk + 'u'](ru) : ru, pd = cal[pk + 'd'] ? cal[pk + 'd'](rd) : rd;
+    if (pu + pd > 0.97) { const s = 0.97 / (pu + pd); pu *= s; pd *= s; }
+    const labs = Array.from(O.lab[pk]).filter(Number.isFinite), base = { p_up: labs.filter((y) => y === 1).length / labs.length, p_down: labs.filter((y) => y === -1).length / labs.length };
+    const okv = (pp, qq, b) => pp >= VS.minProb && pp - qq >= VS.minMargin && pp - b >= VS.minEdge;
+    const v = okv(pu, pd, base.p_up) ? (pu >= VS.strong ? 'COMPRA FUERTE' : 'COMPRA') : okv(pd, pu, base.p_down) ? (pd >= VS.strong ? 'VENTA FUERTE' : 'VENTA') : 'NEUTRAL';
+    const rets = tw.map((w) => P.assets[P.meta[w.j].k].O.fr[pr.h === 63 ? 63 : pr.h === 21 ? 21 : 5][P.meta[w.j].i]);
+    perfiles[pk] = { label: pr.label, h: pr.h, p_up: pu, p_down: pd, p_flat: Math.max(0, 1 - pu - pd), base, veredicto: v, 'umbral_%': 100 * pr.k * atrPx,
+      objetivo_up: price * (1 + pr.k * atrPx), rango: { q10: price * Math.exp(qtl(rets, 0.1)), q50: price * Math.exp(qtl(rets, 0.5)), q90: price * Math.exp(qtl(rets, 0.9)) }, bruto_up: ru };
+  });
+  // gemelos: resumen por horizonte, tiempos, abanico, casos
+  const hrows = HZ.map((h) => { const r = tw.map((w) => P.assets[P.meta[w.j].k].O.fr[h][P.meta[w.j].i]).filter(Number.isFinite); if (r.length < 5) return null; const up = r.filter((x) => x > 0).length;
+    const pc = cal['h' + h] ? cal['h' + h](up / r.length) : up / r.length;
+    return { h, etiqueta: HLAB[h], plazo: plazoDe(h), n: r.length, p_up: up / r.length, p_cal_up: pc, lb_up: wilson(up, r.length), lb_down: wilson(r.length - up, r.length), 'ret_med_%': 100 * Math.expm1(qtl(r, 0.5)), 'ret_p10_%': 100 * Math.expm1(qtl(r, 0.1)), 'ret_p90_%': 100 * Math.expm1(qtl(r, 0.9)) }; }).filter(Boolean);
+  const paths = [], timing = {}; const tU = {}, tD = {}; Object.keys(PROFILES).forEach((pk) => { tU[pk] = []; tD[pk] = []; });
+  tw.forEach((w) => { const r = P.meta[w.j], dd = P.assets[r.k], seg = dd.I.c.slice(r.i, r.i + 127), ap = dd.I.atr[r.i] / dd.I.c[r.i]; const rel = seg.map((x) => x / seg[0] - 1); while (rel.length < 127) rel.push(NaN); paths.push(rel);
+    Object.entries(PROFILES).forEach(([pk, pr]) => { const th = pr.k * ap; let u = NaN, dn = NaN; for (let q = 1; q < rel.length; q++) { if (!Number.isFinite(u) && rel[q] >= th) u = q; if (!Number.isFinite(dn) && rel[q] <= -th) dn = q; } tU[pk].push(u); tD[pk].push(dn); }); });
+  Object.entries(PROFILES).forEach(([pk, pr]) => { const u = tU[pk], dn = tD[pk], reached = u.filter(Number.isFinite), inn = reached.filter((x) => x <= pr.h);
+    timing[pk] = { 'objetivo_%': 100 * pr.k * atrPx, 'llega_%': reached.length / u.length, 'llega_antes_que_caida_%': u.filter((x, q) => Number.isFinite(x) && (!Number.isFinite(dn[q]) || x < dn[q])).length / u.length,
+      dias_p25: qtl(reached, 0.25), dias_mediana: qtl(reached, 0.5), dias_p75: qtl(reached, 0.75), en_plazo_p25: qtl(inn, 0.25), en_plazo_mediana: qtl(inn, 0.5), en_plazo_p75: qtl(inn, 0.75) }; });
+  const fan = {}; ['10', '25', '50', '75', '90'].forEach((q) => { fan[q] = Array.from({ length: 127 }, (_, t) => qtl(paths.map((p) => p[t]), +q / 100)); });
+  const dmed = qtl(tw.map((w) => w.d), 0.5) || 1;
+  const casos = tw.map((w) => { const r = P.meta[w.j], dd = P.assets[r.k], o = { fecha: r.t, activo: dd.a.n, similitud: 100 * Math.exp(-w.d / dmed * 0.7) }; HZ.forEach((h) => { const v = dd.O.fr[h][r.i]; o['fr_' + h] = Number.isFinite(v) ? 100 * Math.expm1(v) : NaN; }); return o; });
+  const gemelos = { n: tw.length, horizontes: hrows, timing, fan, caminos: paths.slice(0, 30), casos, similitud_media: casos.reduce((s2, c) => s2 + c.similitud, 0) / (casos.length || 1) };
+  // patrones con las condiciones de hoy
+  const activeNow = CONDN.filter((c) => { try { return COND[c](F, i, I); } catch { return false; } });
+  const pats = searchPatterns(P, ctx.bits[a.g], activeNow);
+  // catalizadores y riesgo macro
+  const cats = catalysts(a, I, ctx.earnings, ctx.macro);
+  const soon = cats.filter((c) => c.impacto === 'ALTO' && c.dias <= 2 && c.tipo !== 'técnico'), macroRisk = soon.length > 0;
+  const avisos = soon.slice(0, 3).map((c) => `${c.titulo} el ${c.fecha.split('-').reverse().join('/')}: ${c.explicacion.slice(0, 150)}`);
+  // suelos y techos
+  const niveles = findLevels(I); const suelo = analyzeLevel(I, niveles, 'suelo', d.events, macroRisk), techo = analyzeLevel(I, niveles, 'techo', d.events, macroRisk);
+  // oportunidades claras
+  const fmtW = (x1, x2) => `entre el ${sessionsToDate(x1, crypto).split('-').reverse().slice(0, 2).join('/')} y el ${sessionsToDate(x2, crypto).split('-').reverse().slice(0, 2).join('/')}`;
+  let opps = [];
+  hrows.forEach((r) => [['SUBIDA', r.p_up, r.lb_up, r.p_cal_up], ['BAJADA', 1 - r.p_up, r.lb_down, 1 - r.p_cal_up]].forEach(([dir, p, lb, pc]) => {
+    if (r.n >= OPP.minCases && p >= OPP.minHit && lb >= OPP.minLb && pc >= 0.8) opps.push({ fuente: 'Gemelos históricos', direccion: dir, h: r.h, plazo: r.plazo, etiqueta: r.etiqueta, prob: pc, prob_bruta: p, lb, n: r.n, 'ret_med_%': r['ret_med_%'], 'ret_p10_%': r['ret_p10_%'], 'ret_p90_%': r['ret_p90_%'] });
+  }));
+  pats.forEach((p) => { const side = p.direccion === 'SUBIDA' ? 1 : -1, dd = [];
+    p._idx.forEach((j) => { const r = P.meta[j], q = P.assets[r.k], seg = q.I.c.slice(r.i, r.i + p.h + 1); let bi = 1, bv = -Infinity; for (let z = 1; z < seg.length; z++) { const v = side * (seg[z] / seg[0] - 1); if (v > bv) { bv = v; bi = z; } } dd.push(bi); });
+    opps.push({ ...p, timing: { dias_p25: qtl(dd, 0.25), dias_mediana: qtl(dd, 0.5), dias_p75: qtl(dd, 0.75) } }); });
+  opps = opps.filter((o) => { const pm = perfiles[o.plazo]; return !pm || (o.direccion === 'SUBIDA' ? pm.p_down <= pm.p_up + 0.10 : pm.p_up <= pm.p_down + 0.10); }).map((o) => {
+    const t = o.timing || { dias_p25: timing[o.plazo]?.en_plazo_p25, dias_mediana: timing[o.plazo]?.en_plazo_mediana, dias_p75: timing[o.plazo]?.en_plazo_p75 };
+    const cuando = Number.isFinite(t.dias_p25) ? `${fmtW(t.dias_p25, t.dias_p75)} (lo más probable hacia el ${sessionsToDate(t.dias_mediana, crypto).split('-').reverse().slice(0, 2).join('/')})` : `en las próximas ${o.h} sesiones`;
+    const endDay = (Number.isFinite(t.dias_p75) ? t.dias_p75 : o.h) * (crypto ? 1 : 1.45);
+    return { ...o, _idx: undefined, cuando_txt: cuando, objetivo: price * (1 + o['ret_med_%'] / 100), catalizadores: cats.filter((c) => c.dias <= endDay + 1 && ['ALTO', 'MEDIO'].includes(c.impacto)) };
+  }).sort((x, y) => y.lb - x.lb || x.h - y.h);
+  const seen = new Set(); opps = opps.filter((o) => { const kk = o.direccion + o.plazo; if (seen.has(kk)) return false; seen.add(kk); return true; });
+  // veredicto principal
+  const m = perfiles.corto, pu = m.p_up, pd = m.p_down, pf = m.p_flat;
+  let verdict = m.veredicto; if (opps.length) verdict = `OPORTUNIDAD CLARA · ${opps[0].direccion === 'SUBIDA' ? 'COMPRA' : 'VENTA'}`;
+  const tc = timing.corto, ddm = (x) => sessionsToDate(x, crypto).split('-').reverse().slice(0, 2).join('/');
+  const cuandoUp = Number.isFinite(tc.en_plazo_p25) ? `Si sube, en casos parecidos el +${m['umbral_%'].toFixed(1)}% llegó ${fmtW(tc.en_plazo_p25, tc.en_plazo_p75)} (día típico: ${ddm(tc.en_plazo_mediana)}).` : `Los casos parecidos no muestran una ventana clara dentro de ${PROFILES.corto.h} sesiones.`;
+  let momento;
+  if (verdict.startsWith('OPORTUNIDAD')) momento = `AHORA · plazo ${opps[0].etiqueta} · movimiento esperado ${opps[0].cuando_txt}`;
+  else if (verdict.startsWith('COMPRA')) momento = techo && ['CERTIFICADO', 'PROBABLE'].includes(techo.estado) && techo.precio - price < 0.8 * atr ? `ESPERAR a que rompa el techo de ${techo.precio.toFixed(2)} con un cierre por encima.` : suelo && price - suelo.precio > 2.5 * atr ? `ESCALONAR: mitad ahora y mitad cerca de ${suelo.precio.toFixed(2)}.` : 'AHORA';
+  else if (verdict.startsWith('VENTA')) momento = suelo && ['CERTIFICADO', 'PROBABLE'].includes(suelo.estado) && price - suelo.precio < 0.8 * atr ? `ESPERAR a que rompa el suelo de ${suelo.precio.toFixed(2)}.` : 'AHORA (o reducir posición)';
+  else momento = suelo && suelo.probando_ahora && ['CERTIFICADO', 'PROBABLE'].includes(suelo.estado) ? `VIGILAR COMPRA: está sobre un suelo ${suelo.estado.toLowerCase()} (${suelo.precio.toFixed(2)}).` : techo && techo.probando_ahora && ['CERTIFICADO', 'PROBABLE'].includes(techo.estado) ? `VIGILAR VENTA: está contra un techo ${techo.estado.toLowerCase()} (${techo.precio.toFixed(2)}).` : 'ESPERAR: hoy no hay ventaja estadística.';
+  const pmax = Math.max(pu, pd), cs = (pmax - 0.45) * 4 - (macroRisk ? 0.25 : 0);
+  const confianza = opps.length && opps[0].lb >= 0.8 ? 'MUY ALTA' : opps.length || cs > 0.8 ? 'ALTA' : cs > 0.45 ? 'MEDIA' : 'BAJA';
+  let score = 0; const W = { corto: 0.5, medio: 0.3, largo: 0.2 }; Object.entries(perfiles).forEach(([kk, v]) => { const t = v.p_up + v.p_down; if (t > 0) score += W[kk] * 100 * (v.p_up - v.p_down) / t * Math.min(1, t); });
+  opps.forEach((o) => { score += (o.direccion === 'SUBIDA' ? 30 : -30) * o.lb; }); score = Math.max(-100, Math.min(100, score));
+  // plan
+  const long = verdict.endsWith('COMPRA') || verdict.startsWith('COMPRA'), short = verdict.endsWith('VENTA') || verdict.startsWith('VENTA');
+  let plan = null;
+  if (long || short) { const kk = PROFILES.corto.k; let stop, target;
+    if (long) { stop = suelo && price - suelo.precio < 3 * atr ? suelo.precio - 0.5 * atr : price - kk * atr; target = techo && techo.precio - price > 0.8 * atr ? techo.precio : price + kk * atr; if (opps[0]?.direccion === 'SUBIDA') target = Math.max(target, opps[0].objetivo); }
+    else { stop = techo && techo.precio - price < 3 * atr ? techo.precio + 0.5 * atr : price + kk * atr; target = suelo && price - suelo.precio > 0.8 * atr ? suelo.precio : price - kk * atr; }
+    const risk = Math.abs(price - stop); plan = { lado: long ? 'compra' : 'venta', entrada: price, stop, objetivo: target, ratio: Math.abs(target - price) / risk, 'riesgo_%': 100 * risk / price, 'beneficio_%': 100 * Math.abs(target - price) / price, tamano_para_1pct_riesgo: Math.min(1, 0.01 / (risk / price)) }; }
+  // razones
+  const lect = readings(I), side = long ? 1 : short ? -1 : 0, razones = [];
+  opps.slice(0, 2).forEach((o) => razones.push(o.condiciones ? `Patrón validado: «${o.condiciones.join(' + ')}» → ${o.direccion.toLowerCase()} a ${o.etiqueta} en ${Math.round(100 * o.prob)}% de ${o.n} casos (y ${Math.round(100 * o.acierto_validacion)}% en datos nunca vistos).` : `De los ${o.n} momentos más parecidos de la historia, el ${Math.round(100 * o.prob_bruta)}% acabó en ${o.direccion.toLowerCase()} a ${o.etiqueta} (fiable: ${Math.round(100 * o.prob)}%).`));
+  if (side) razones.push(...lect.filter((x) => x.sesgo === side).slice(0, 4).map((x) => `${x.nombre}: ${x.lectura}`)); else razones.push(...lect.filter((x) => x.sesgo !== 0).slice(0, 4).map((x) => `${x.nombre}: ${x.lectura}`));
+  const enContra = side ? lect.filter((x) => x.sesgo === -side).slice(0, 3).map((x) => `${x.nombre}: ${x.lectura}`) : [];
+  [suelo, techo].forEach((z) => { if (z && ['CERTIFICADO', 'PROBABLE'].includes(z.estado)) razones.push(`${z.tipo[0].toUpperCase() + z.tipo.slice(1)} ${z.estado.toLowerCase()} en ${z.precio.toFixed(2)} (aguanta ${Math.round(100 * z.p_aguanta)}%, ${z.pruebas_ok}/12 pruebas).`); });
+  razones.push(`Clima de mercado ${ctx.clima.icono} ${ctx.clima.estado.toLowerCase()}: ${ctx.clima.por_grupo[a.g]} para este tipo de activo.`);
+  const P0 = (x) => `${Math.round(100 * x)}%`;
+  const frase = opps.length ? `${a.n}: oportunidad clara de ${opps[0].direccion === 'SUBIDA' ? 'subida' : 'bajada'} a ${opps[0].etiqueta}. En ${opps[0].n} situaciones casi idénticas acertó el ${P0(opps[0].prob)} (mínimo estadístico ${P0(opps[0].lb)}); el movimiento llegó normalmente ${opps[0].cuando_txt}.`
+    : verdict.startsWith('COMPRA') ? `${a.n} tiene ventaja alcista: ${P0(pu)} de probabilidad de subir un ${m['umbral_%'].toFixed(1)}% en ${PROFILES.corto.h} sesiones (lo normal es ${P0(m.base.p_up)}). ${cuandoUp}`
+      : verdict.startsWith('VENTA') ? `${a.n} tiene ventaja bajista: ${P0(pd)} de probabilidad de caer un ${m['umbral_%'].toFixed(1)}% en ${PROFILES.corto.h} sesiones (lo normal es ${P0(m.base.p_down)}).`
+        : Math.abs(pu - pd) >= 0.12 ? `${a.n} tiene una ligera inclinación ${pu > pd ? 'alcista' : 'bajista'} (${P0(pu)} de subir un ${m['umbral_%'].toFixed(1)}% / ${P0(pd)} de caer), pero no mejora lo suficiente lo que es normal en este activo como para ser señal. Mejor esperar.`
+          : `${a.n} no tiene ahora una ventaja clara: subir o bajar está casi igual de probable (${P0(pu)} / ${P0(pd)}). Mejor esperar a una señal mejor.`;
+  const vp = I.volPct[i], volLab = !Number.isFinite(vp) ? '—' : vp > 0.9 ? 'MUY ALTA' : vp > 0.7 ? 'ALTA' : vp > 0.3 ? 'NORMAL' : vp > 0.1 ? 'BAJA' : 'MUY BAJA';
+  // señales pasadas (validación) para la gráfica
+  const senales = (ctx.val[a.g] || []).filter((r) => r.k === k && r.corto && r.t >= I.t[Math.max(0, I.n - 320)]).map((r) => { const cu = cal.cortou ? cal.cortou(r.corto.pu) : r.corto.pu, cd = cal.cortod ? cal.cortod(r.corto.pd) : r.corto.pd; return cu >= VS.minProb && cu - cd >= VS.minMargin ? { t: r.t, lado: 'compra' } : cd >= VS.minProb && cd - cu >= VS.minMargin ? { t: r.t, lado: 'venta' } : null; }).filter(Boolean);
+  const N = Math.max(0, I.n - 320), sl = (arr) => Array.from(arr.slice(N));
+  return {
+    id: a.t.replace(/[^A-Za-z0-9]/g, '_'), ticker: a.t, nombre: a.n, grupo: a.g, cripto: crypto, fecha: I.t[i], precio: price, 'cambio_1d_%': 100 * (price / I.c[i - 1] - 1),
+    veredicto: verdict, momento, confianza, score, frase, p_up: pu, p_down: pd, p_flat: pf, base: m.base, horizonte_dias: PROFILES.corto.h, 'umbral_%': m['umbral_%'], rango: m.rango,
+    perfiles, cuando: cuandoUp, atr, 'volatilidad_anual_%': 100 * I.vol20[i], volatilidad: volLab,
+    tendencia: price > I.s200[i] && I.s50[i] > I.s200[i] ? 'ALCISTA' : price < I.s200[i] && I.s50[i] < I.s200[i] ? 'BAJISTA' : 'MIXTA',
+    suelo, techo, niveles, oportunidades: opps, gemelos, catalizadores: cats, plan, razones, en_contra: enContra, avisos, consenso: { alcistas: lect.filter((x) => x.sesgo > 0).length, bajistas: lect.filter((x) => x.sesgo < 0).length, neutros: lect.filter((x) => !x.sesgo).length },
+    lecturas: lect, condiciones_hoy: activeNow, condiciones_explicadas: Object.fromEntries(activeNow.map((c) => [c, explainCond(c)])),
+    grafica: { t: sl(I.t), open: sl(I.o), high: sl(I.h), low: sl(I.l), close: sl(I.c), volume: sl(I.v), sma50: sl(I.s50), sma200: sl(I.s200), bb_up: sl(I.bbu), bb_low: sl(I.bbl), rsi: sl(I.rsi), macd_hist: sl(I.mh), senales },
+  };
+}
+
+// ------------------------------------------------------------------ libro de aciertos histórico (de la validación)
+function historicalLedger(ctx) {
+  const rows = [];
+  Object.entries(ctx.val).forEach(([g, val]) => { const cal = ctx.cal[g], P = ctx.panels[g];
+    val.forEach((r) => {
+      if (r.corto) { const pu = cal.cortou(r.corto.pu), pd = cal.cortod(r.corto.pd), side = pu >= pd ? 1 : -1, p = side === 1 ? pu : pd;
+        const signal = p >= VS.minProb && Math.abs(pu - pd) >= VS.minMargin;
+        const ok = r.corto.y === side, bad = r.corto.y === -side;
+        rows.push({ fuente: 'modelo', fecha: r.t, activo: P.assets[r.k].a.n, precio: r.price,
+          dijo: `${signal ? (side === 1 ? 'COMPRA' : 'VENTA') : side === 1 ? 'Inclinación alcista' : 'Inclinación bajista'} · ${Math.round(100 * p)}% de ${side === 1 ? 'subir' : 'caer'} 1,5 ATR en 5 sesiones`, prob_dada: p,
+          paso: (ok ? (side === 1 ? 'Subió hasta el objetivo' : 'Cayó hasta el objetivo') : bad ? 'Fue en contra (tocó el stop)' : 'Se quedó lateral') + ((ok || bad) ? ` en ${r.corto.th} ${r.corto.th === 1 ? 'sesión' : 'sesiones'}` : ''),
+          resultado: ok ? '✅ ACIERTO' : bad ? '❌ FALLO' : '➖ SIN MOVIMIENTO', 'ret_%': NaN }); }
+      HZ.forEach((h) => { const x = r['h' + h]; if (!x) return; const up = x.pu >= OPP.minHit && wilson(Math.round(x.pu * x.n), x.n) >= OPP.minLb && x.n >= OPP.minCases, dn = 1 - x.pu >= OPP.minHit && wilson(Math.round((1 - x.pu) * x.n), x.n) >= OPP.minLb && x.n >= OPP.minCases; if (!up && !dn) return;
+        const ok = up ? x.act > 0 : x.act < 0; rows.push({ fuente: 'gemelos', fecha: r.t, activo: P.assets[r.k].a.n, precio: r.price, dijo: `OPORTUNIDAD · ${up ? 'SUBIDA' : 'BAJADA'} a ${HLAB[h]} · ${Math.round(100 * (up ? x.pu : 1 - x.pu))}% de ${x.n} gemelos (sin corregir)`, prob_dada: up ? x.pu : 1 - x.pu,
+          paso: `${x.act > 0 ? 'Subió' : 'Bajó'} ${(100 * Math.expm1(x.act)).toFixed(1)}% en ${HLAB[h]}`, resultado: ok ? '✅ ACIERTO' : '❌ FALLO', 'ret_%': (up ? 1 : -1) * 100 * Math.expm1(x.act) }); });
+    }); });
+  return rows.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+}
+
+// ------------------------------------------------------------------ orquestación
+async function runBrain(keys, progress, liveOf) {
+  const data = [];
+  for (const a of ASSETS) {
+    progress(`Cargando ${a.n}…`, data.length / (ASSETS.length + 1) * 0.5);
+    const bars = await loadHistory(a, keys, (m) => progress(m, data.length / (ASSETS.length + 1) * 0.5));
+    if (!bars || bars.length < 400) continue;
+    const L = liveOf?.(a.t); const b2 = patchLive(bars, L);
+    data.push({ a, bars: b2 });
+  }
+  let spy = null; if (keys.twelve) { const sb = await loadHistory(CONTEXT, keys, (m) => progress(m, 0.5)); if (sb && sb.length > 300) spy = ind(sb); }
+  const mkt = spy ? new Map(spy.t.map((t, i) => [t, Number.isFinite(spy.s200[i]) ? +(spy.c[i] > spy.s200[i]) : NaN])) : null;
+  progress('Calculando indicadores…', 0.55);
+  for (const d of data) { d.mkt = mkt; d.I = ind(d.bars); computeFeat(d); d.O = outcomes(d.I); await sleep(0); }
+  const groups = [...new Set(data.map((d) => d.a.g))], ctx = { panels: {}, bits: {}, val: {}, cal: {}, earnings: {}, macro: [] };
+  for (const g of groups) {
+    const P = buildPanel(g, data); ctx.panels[g] = P; ctx.bits[g] = condBits(P);
+    const vkey = `val:${g}:${P.assets.map((d) => d.a.t + d.I.t[d.I.n - 1]).join(',').slice(0, 200)}:${today()}`;
+    let val = await IDB.get(vkey);
+    if (!val) { val = await validateGroup(P, (f) => progress(`Validando el método en el pasado (${g === 'tech' ? 'tecnología' : g === 'crypto' ? 'cripto' : 'oro y plata'})…`, 0.6 + 0.3 * (groups.indexOf(g) + f) / groups.length)); await IDB.set(vkey, val); }
+    ctx.val[g] = val;
+    const cal = {}; Object.keys(PROFILES).forEach((pk) => { cal[pk + 'u'] = calibrator(val, pk, 'pu'); cal[pk + 'd'] = calibrator(val, pk, 'pd'); }); HZ.forEach((h) => { cal['h' + h] = calibrator(val, 'h' + h, 'pu'); });
+    ctx.cal[g] = cal;
+  }
+  progress('Estudiando suelos y techos…', 0.92);
+  for (const d of data) { const ek = `ev:${d.a.t}:${d.I.t[d.I.n - 2]}`; let ev = await IDB.get(ek); if (!ev) { ev = levelStudy(d.I); await IDB.set(ek, ev); } d.events = ev; await sleep(0); }
+  if (keys.finnhub) { try { const from = today(), to = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
+    const j = await (await fetch(`https://finnhub.io/api/v1/calendar/earnings?from=${from}&to=${to}&token=${encodeURIComponent(keys.finnhub)}`)).json();
+    (j.earningsCalendar || []).forEach((e) => { if (ASSETS.some((a) => a.t === e.symbol) || ['NVDA', 'MSFT', 'AVGO', 'TSM', 'MU'].includes(e.symbol)) { if (!ctx.earnings[e.symbol] || e.date < ctx.earnings[e.symbol]) ctx.earnings[e.symbol] = e.date; } }); } catch { /* */ } }
+  ctx.clima = climate(spy, data);
+  progress('Analizando…', 0.97);
+  const res = data.map((d) => analyzeAsset(ctx, d));
+  return { ctx, data, res };
+}
+function computeFeat(d) {
+  // el indicador de bolsa (S&P 500 sobre su media de 200) se arrastra a días sin bolsa (cripto, festivos)
+  let mk = null;
+  if (d.mkt) { mk = new Map(); let last = NaN; const keys = [...d.mkt.keys()].sort(); let q = 0;
+    d.I.t.forEach((t) => { while (q < keys.length && keys[q] <= t) { last = d.mkt.get(keys[q]); q++; } mk.set(t, last); }); }
+  const fz = features(d.I, d.a.g === 'crypto' ? null : mk); d.F = fz.F; d.Z = fz.Z;
+  if (mk) d.F.mkt = d.I.t.map((t) => mk.get(t));
+}
+function patchLive(bars, L) {
+  if (!L || !Number.isFinite(L.p)) return bars;
+  const b = bars.slice(), d = new Date(L.ts).toISOString().slice(0, 10), last = b[b.length - 1];
+  if (last.t === d) b[b.length - 1] = { ...last, c: L.p, h: Math.max(last.h, L.p), l: Math.min(last.l, L.p) };
+  else if (d > last.t) b.push({ t: d, o: last.c, h: Math.max(last.c, L.p), l: Math.min(last.c, L.p), c: L.p, v: 0 });
+  return b;
+}
+async function reanalyze(state, liveOf) {   // recalcula con los precios en vivo (no repite la validación)
+  const { ctx, data } = state, out = [];
+  for (const d of data) {
+    const L = liveOf(d.a.t);
+    if (L) { d.I = ind(patchLive(d.bars, L)); computeFeat(d); }
+    out.push(analyzeAsset(ctx, d)); await sleep(0);
+  }
+  return out;
+}
+
+/* 📡 Radar de Mercado — web estática (GitHub Pages)
+ * Lee los análisis que GitHub Actions genera cada 15 min (data/*.json)
+ * y les añade precios EN VIVO: cripto desde Binance y acciones/metales desde Finnhub.
+ */
+
+
+// ============================================================ configuración
+const REANALYZE_MS = 5 * 60_000;      // recalcula todo con los precios en vivo cada 5 minutos
+const QUOTE_MS = 30_000;               // cotizaciones REST de respaldo
+const NEWS_MS = 120_000;
+const BINANCE = { 'BTC-USD': 'btcusdt', 'ETH-USD': 'ethusdt', 'SOL-USD': 'solusdt' };
+const FINNHUB = { NVDA: 'NVDA', MU: 'MU', AMD: 'AMD', AVGO: 'AVGO', TSM: 'TSM', ASML: 'ASML', MSFT: 'MSFT',
+  SMH: 'SMH', QQQ: 'QQQ', XAU: 'OANDA:XAU_USD', XAG: 'OANDA:XAG_USD' };
+const SPOT = new Set(['XAU', 'XAG']);   // metales: precio spot (sin cotización REST gratuita)
+const C = { g: '#3ddc97', g2: '#00e08a', r: '#ff6b6b', r2: '#ff2e4d', y: '#f4c152', b: '#5aa9ff', m: '#8ea0bf', p: '#c792ea', line: '#22304a' };
+const VCOL = { 'OPORTUNIDAD CLARA · COMPRA': C.g2, 'COMPRA FUERTE': '#2fcf86', 'COMPRA': C.g, 'NEUTRAL': C.m,
+  'VENTA': C.r, 'VENTA FUERTE': '#ff4d4d', 'OPORTUNIDAD CLARA · VENTA': C.r2 };
+const STATUS = { 'CERTIFICADO': ['🟢', C.g], 'PROBABLE': ['🟡', C.y], 'EN PRUEBA': ['🔵', C.b], 'SIN CONFIRMAR': ['⚪', C.m],
+  'DÉBIL': ['🔴', C.r], 'A DISTANCIA': ['⚫', '#55607a'] };
+const HLABEL = { 5: '1 semana', 10: '2 semanas', 21: '1 mes', 63: '3 meses', 126: '6 meses' };
+
+const S = { resumen: null, byId: {}, byTicker: {}, live: {}, detail: {}, route: '', tab: 'resumen',
+  chart: null, feeds: { binance: false, finnhub: false }, finnhubWs: null, timers: [] };
+const LS = {
+  get: (k, d = null) => { try { const v = localStorage.getItem('radar.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem('radar.' + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } },
+};
+
+// ============================================================ utilidades
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ok = (v) => v !== null && v !== undefined && Number.isFinite(v);
+const nf = (v, d) => ok(v) ? v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+const money = (v) => !ok(v) ? '—' : Math.abs(v) >= 1000 ? nf(v, 2) : Math.abs(v) >= 1 ? nf(v, 2) : nf(v, 4);
+const pct = (v, d = 0) => ok(v) ? `${nf(100 * v, d)}%` : '—';
+const sgn = (v, d = 1) => ok(v) ? `${v >= 0 ? '+' : ''}${nf(v, d)}%` : '—';
+const chip = (t, c) => `<span class="chip" style="background:${c}22;color:${c};border-color:${c}55">${esc(t)}</span>`;
+const probBar = (u, f, d) => `<div class="bar"><div style="width:${100 * u}%;background:${C.g}"></div><div style="width:${100 * f}%;background:#3a4660"></div><div style="width:${100 * d}%;background:${C.r}"></div></div>`;
+const dES = (s) => { if (!s) return '—'; const d = new Date(s.length <= 10 ? s + 'T12:00:00' : s); return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+const dShort = (s) => { const d = new Date(s.length <= 10 ? s + 'T12:00:00' : s); return d.toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: '2-digit' }); };
+const ago = (ms) => { const s = (Date.now() - ms) / 1000; if (s < 1) return `${Math.max(0, Math.round(s * 1000))} ms`; if (s < 60) return `${Math.round(s)} s`; if (s < 3600) return `${Math.round(s / 60)} min`; if (s < 86400) return `${Math.round(s / 3600)} h`; return `${Math.round(s / 86400)} d`; };
+const isoDay = (d) => d.toISOString().slice(0, 10);
+function addSessions(dayStr, n, crypto) {
+  const d = new Date(dayStr + 'T12:00:00'); let k = 0;
+  while (k < n) { d.setDate(d.getDate() + 1); if (crypto || (d.getDay() !== 0 && d.getDay() !== 6)) k++; }
+  return isoDay(d);
+}
+function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4200); }
+function every(ms, fn) { const h = setInterval(fn, ms); S.timers.push(h); return h; }
+
+// ============================================================ precios en vivo
+function setLive(ticker, price, ts, src, chg) {
+  if (!ok(price) || price <= 0) return;
+  const prev = S.live[ticker];
+  S.live[ticker] = { p: price, ts: ts || Date.now(), src, chg: ok(chg) ? chg : prev?.chg, prev: prev?.p, n: (prev?.n || 0) + 1 };
+  paintLive(ticker);
+}
+
+function startBinance() {
+  const syms = Object.values(BINANCE);
+  const streams = syms.map((s) => `${s}@trade`).concat(syms.map((s) => `${s}@ticker`)).join('/');
+  const back = Object.fromEntries(Object.entries(BINANCE).map(([k, v]) => [v.toUpperCase(), k]));
+  let ws;
+  const connect = () => {
+    ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+    ws.onopen = () => { S.feeds.binance = true; paintStatus(); };
+    ws.onmessage = (e) => {
+      const d = JSON.parse(e.data).data; const t = back[d.s]; if (!t) return;
+      if (d.e === 'trade') setLive(t, parseFloat(d.p), d.T, 'Binance');
+      else if (d.e === '24hrTicker') { if (S.live[t]) S.live[t].chg = parseFloat(d.P); }
+    };
+    ws.onclose = () => { S.feeds.binance = false; paintStatus(); setTimeout(connect, 2000); };
+    ws.onerror = () => ws.close();
+  };
+  connect();
+}
+
+function startFinnhub() {
+  const key = LS.get('finnhub', '');
+  if (S.finnhubWs) { try { S.finnhubWs.close(); } catch { /* */ } S.finnhubWs = null; }
+  if (!key) { S.feeds.finnhub = false; paintStatus(); return; }
+  const back = Object.fromEntries(Object.entries(FINNHUB).map(([k, v]) => [v, k]));
+  const connect = () => {
+    const ws = new WebSocket(`wss://ws.finnhub.io?token=${encodeURIComponent(key)}`);
+    S.finnhubWs = ws;
+    ws.onopen = () => { S.feeds.finnhub = true; paintStatus(); Object.values(FINNHUB).forEach((s) => ws.send(JSON.stringify({ type: 'subscribe', symbol: s }))); };
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.type === 'trade' && m.data) {
+        const last = {};
+        m.data.forEach((x) => { last[x.s] = x; });
+        Object.values(last).forEach((x) => { const t = back[x.s]; if (t) setLive(t, x.p, x.t, 'Finnhub'); });
+      }
+    };
+    ws.onclose = () => { S.feeds.finnhub = false; paintStatus(); if (S.finnhubWs === ws) setTimeout(connect, 3000); };
+    ws.onerror = () => ws.close();
+  };
+  connect();
+  pollQuotes();
+}
+
+async function pollQuotes() {
+  const key = LS.get('finnhub', '');
+  if (!key) return;
+  for (const [t, sym] of Object.entries(FINNHUB)) {
+    if (SPOT.has(t)) continue;      // el plan gratuito no da cotización REST de metales
+    const cur = S.live[t];
+    try {
+      const q = await (await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(key)}`)).json();
+      if (ok(q.c) && q.c > 0) {
+        if (!cur || Date.now() - cur.ts > 20000) setLive(t, q.c, q.t ? q.t * 1000 : Date.now(), 'Finnhub', q.dp);
+        else S.live[t].chg = q.dp;
+      }
+    } catch { /* sin red */ }
+  }
+}
+
+function paintStatus() {
+  const b = S.feeds.binance, f = S.feeds.finnhub, key = LS.get('finnhub', '');
+  $('#status .dot').classList.toggle('off', !b && !f);
+  $('#status-text').textContent = `Cripto ${b ? 'en vivo' : '…'} · Acciones ${f ? 'en vivo' : key ? '…' : 'sin clave'}`;
+}
+
+function liveFor(a) { return S.live[a.ticker]; }
+function priceNow(a) { const l = liveFor(a); return l ? l.p : a.precio; }
+
+function paintLive(t) {
+  const l = S.live[t]; const a = S.byTicker[t];
+  $$(`[data-live="${CSS.escape(t)}"]`).forEach((el) => {
+    el.textContent = money(l.p);
+    if (l.prev && l.prev !== l.p) {
+      const box = el.closest('.tk, .acard, .ahead') || el;
+      box.classList.remove('flash-up', 'flash-dn'); void box.offsetWidth;
+      box.classList.add(l.p > l.prev ? 'flash-up' : 'flash-dn');
+      setTimeout(() => box.classList.remove('flash-up', 'flash-dn'), 260);
+    }
+  });
+  $$(`[data-chg="${CSS.escape(t)}"]`).forEach((el) => {
+    const v = ok(l.chg) ? l.chg : a ? 100 * (l.p / (a.precio / (1 + a['cambio_1d_%'] / 100)) - 1) : null;
+    el.textContent = sgn(v, 2); el.className = (el.className.replace(/\b[gr]\b/g, '') + ' ' + (v >= 0 ? 'g' : 'r')).trim();
+  });
+  if (a) paintLevelAlerts(a);
+  if (S.chart && S.chart.ticker === t) S.chart.tick(l.p);
+  if (S.detail[a?.id] && S.route.startsWith('activo/')) paintLiveBox(S.detail[a.id]);
+}
+
+function paintLevelAlerts(a) {
+  const p = priceNow(a);
+  const el = $$(`[data-lvl="${CSS.escape(a.ticker)}"]`);
+  if (!el.length) return;
+  let msg = '';
+  if (a.suelo && p < a.suelo.precio) msg = `<span class="r">⚠ En vivo está ROMPIENDO el suelo (${money(a.suelo.precio)})</span>`;
+  else if (a.techo && p > a.techo.precio) msg = `<span class="g">🚀 En vivo está ROMPIENDO el techo (${money(a.techo.precio)})</span>`;
+  el.forEach((x) => { x.innerHTML = msg; });
+}
+
+// reloj de antigüedad de cada precio
+setInterval(() => {
+  $$('[data-age]').forEach((el) => { const l = S.live[el.dataset.age]; el.textContent = l ? `${l.src} · ${ago(l.ts)}` : 'análisis'; });
+  if (S.resumen) $('#gen').textContent = `Análisis recalculado hace ${ago(Date.parse(S.resumen.generado))}`;
+}, 250);
+
+// ============================================================ datos
+function keys() { return { finnhub: LS.get('finnhub', ''), twelve: LS.get('twelve', '') }; }
+function liveOf(t) { const l = S.live[t]; return l && Date.now() - l.ts < 15 * 60e3 ? l : null; }
+
+function setResults(res) {
+  const best = res.flatMap((r) => r.oportunidades.map((o) => ({ ...o, ticker: r.ticker, id: r.id, nombre: r.nombre })))
+    .sort((a, b) => b.lb - a.lb || b.prob - a.prob || a.h - b.h)[0] || null;
+  const tilt = res.reduce((a, b) => (Math.abs(b.score) > Math.abs(a.score) ? b : a), res[0]);
+  S.resumen = { generado: new Date().toISOString(), clima: S.brain.ctx.clima, oportunidad_del_dia: best,
+    mayor_inclinacion: tilt ? { ticker: tilt.ticker, id: tilt.id, nombre: tilt.nombre, score: tilt.score } : null,
+    activos: res.slice().sort((a, b) => b.score - a.score), criterios: { min_hit: OPP.minHit, min_lb: OPP.minLb, min_casos: OPP.minCases },
+    perfiles: PROFILES, glosario: WHAT };
+  S.byId = Object.fromEntries(res.map((a) => [a.id, a]));
+  S.byTicker = Object.fromEntries(res.map((a) => [a.ticker, a]));
+  S.detail = S.byId;
+  journalRecord(res);
+}
+
+function showProgress(msg, f) {
+  const el = $('#prog'); if (!el) return;
+  el.innerHTML = `<div class="kl" style="margin-bottom:6px">${esc(msg)}</div><div class="bar" style="height:10px"><div style="width:${Math.round(100 * (f || 0))}%;background:linear-gradient(90deg,#8b5cf6,#3ddc97)"></div></div>`;
+}
+
+async function startBrain() {
+  const k = keys();
+  if (!k.twelve) { $('#app').innerHTML = welcome(); return false; }
+  $('#app').innerHTML = `<div class="splash"><img src="logo-splash.png" alt=""><div class="card" id="prog" style="width:min(520px,90vw)"></div>
+    <p class="mut small" style="max-width:520px;text-align:center">La primera vez descarga 12 años de datos y valida el método en el pasado (1-3 minutos). Después se guarda en tu dispositivo y arranca en segundos.</p></div>`;
+  try {
+    S.brain = await runBrain(k, showProgress, liveOf);
+    if (!S.brain.res.length) throw new Error('sin datos');
+    setResults(S.brain.res);
+    S.brainDay = today();
+    renderTape(); render(); checkNotify();
+    return true;
+  } catch (e) {
+    console.error(e);
+    $('#app').innerHTML = `<div class="alert bad" style="margin-top:30px">No se pudieron cargar los datos (${esc(e.message || e)}). Revisa tus claves en <a href="#/ajustes"><b>⚙️ Ajustes</b></a> o tu conexión.</div>`;
+    return false;
+  }
+}
+
+async function refreshLive() {
+  if (!S.brain || S.busy) return;
+  S.busy = true;
+  try {
+    if (S.brainDay !== today()) { await startBrain(); return; }      // nuevo día: históricos y validación al día
+    const res = await reanalyze(S.brain, liveOf);
+    setResults(res);
+    if (!S.route.startsWith('activo/')) render();
+    else { const id = S.route.split('/')[1].split('?')[0]; if (S.byId[id]) renderAssetHeader(S.byId[id]); }
+    checkNotify();
+  } finally { S.busy = false; }
+}
+
+function welcome() {
+  return `<div class="splash" style="padding-top:40px"><img src="logo-splash.png" alt="">
+    <h1 style="text-align:center">Bienvenido al Radar de Mercado</h1>
+    <div class="card" style="max-width:640px"><p>Para analizar las acciones, el oro y la plata, el Radar necesita una <b>clave gratuita de Twelve Data</b> (te registras en un minuto en <a href="https://twelvedata.com/register" target="_blank" rel="noopener" class="g">twelvedata.com</a> y copias tu <i>API key</i>).</p>
+    <p>Para los precios en vivo, los resultados empresariales y las noticias, usa tu clave de <b>Finnhub</b>.</p>
+    <p class="mut small">Las dos se guardan solo en este navegador. Las criptomonedas funcionan sin ninguna clave.</p>
+    <a class="btn pri" href="#/ajustes">⚙️ Poner mis claves</a></div></div>`;
+}
+
+// ============================================================ cinta
+function renderTape() {
+  $('#tape').innerHTML = S.resumen.activos.slice().sort((a, b) => a.grupo.localeCompare(b.grupo)).map((a) => `
+    <a class="tk" href="#/activo/${a.id}"><div class="n">${esc(a.nombre)}</div>
+    <div class="p num" data-live="${a.ticker}">${money(a.precio)}</div>
+    <div class="c num"><span data-chg="${a.ticker}" class="${a['cambio_1d_%'] >= 0 ? 'g' : 'r'}">${sgn(a['cambio_1d_%'], 2)}</span> <span class="mut" data-age="${a.ticker}"></span></div></a>`).join('');
+}
+
+// ============================================================ router
+function render() {
+  S.route = location.hash.replace(/^#\/?/, '');
+  const [page, arg] = S.route.split('/');
+  $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.r === (page || 'inicio')));
+  if (S.chart) { S.chart.destroy(); S.chart = null; }
+  if (!S.resumen && page !== 'ajustes' && page !== 'guia') { if (S.brain === undefined && !keys().twelve) $('#app').innerHTML = welcome(); return; }
+  window.scrollTo({ top: 0 });
+  ({ '': renderHome, activo: () => renderAsset(arg), aciertos: renderTrack, calendario: renderCalendar,
+    guia: renderGuide, ajustes: renderSettings }[page || ''] || renderHome)();
+}
+window.addEventListener('hashchange', render);
+
+// ============================================================ INICIO
+function oppHero(o, a) {
+  if (!o) {
+    const t = S.resumen.mayor_inclinacion;
+    return `<section class="hero none"><div class="bell"><span class="ring">🔔</span> Oportunidad del día · ${new Date().toLocaleDateString('es-ES')}</div>
+      <h1>Hoy no hay ninguna oportunidad clara</h1>
+      <div class="why">El Radar ha revisado ${S.resumen.activos.length} activos y ninguno cumple el listón: al menos ${pct(S.resumen.criterios.min_hit)} de acierto histórico,
+      con casos suficientes y confirmado en datos que no se usaron para descubrirlo. No forzar operaciones también es una buena decisión.
+      La mayor inclinación ahora mismo es la de <b>${esc(t.nombre)}</b> (puntuación ${t.score >= 0 ? '+' : ''}${Math.round(t.score)}).</div>
+      <div class="acts"><a class="btn" href="#/activo/${t.id}">Ver ${esc(t.nombre)} →</a></div></section>`;
+  }
+  const sell = o.direccion === 'BAJADA';
+  const n = S.resumen.activos.reduce((s, x) => s + x.oportunidades.length, 0) - 1;
+  return `<section class="hero ${sell ? 'sell' : ''}">
+    <div class="bell"><span class="ring">🔔</span> Oportunidad del día · ${new Date().toLocaleDateString('es-ES')}</div>
+    <h1>${esc(o.nombre)} · ${sell ? 'BAJADA' : 'SUBIDA'} a ${esc(o.etiqueta)}</h1>
+    <div class="stats">
+      <div><div class="big num" style="color:${sell ? C.r : C.g}">${pct(o.prob)}</div><div class="mut small">acierto histórico en ${o.n} casos independientes</div></div>
+      <div><div class="kv num">${pct(o.lb)}</div><div class="mut small">mínimo estadístico (95%)</div></div>
+      <div><div class="kv num">${sgn(o['ret_med_%'])}</div><div class="mut small">movimiento típico</div></div>
+      <div><div class="kv num" data-live="${a.ticker}">${money(priceNow(a))}</div><div class="mut small">precio ahora</div></div>
+    </div>
+    <div class="why">⏱ <b>${esc(o.cuando_txt)}</b></div>
+    <div class="why">${esc(o.fuente)} · ${o.condiciones ? 'Siempre que se ha dado: ' + o.condiciones.map(esc).join(' + ') : 'Los momentos más parecidos de la historia coinciden'}</div>
+    <div class="acts"><a class="btn pri" href="#/activo/${o.id}?t=oportunidad">Ver por qué →</a>${n > 0 ? `<a class="btn" href="#/" onclick="document.getElementById('opps').scrollIntoView({behavior:'smooth'});return false">+${n} oportunidades más</a>` : ''}</div>
+  </section>`;
+}
+
+function assetCard(a) {
+  const col = VCOL[a.veredicto] || C.m;
+  const s = a.suelo, t = a.techo;
+  return `<div class="card acard" style="border-top-color:${col}" onclick="location.hash='#/activo/${a.id}'">
+    <div class="row"><b>${esc(a.nombre)}</b><span class="mut small">${esc(a.ticker)}</span></div>
+    <div class="row"><span class="px num" data-live="${a.ticker}">${money(priceNow(a))}</span><span class="small num" data-chg="${a.ticker}">${sgn(a['cambio_1d_%'], 2)}</span></div>
+    <div style="margin:6px 0">${chip(a.veredicto.replace('OPORTUNIDAD CLARA · ', '★ '), col)} <span class="mut small">conf. ${esc(a.confianza.toLowerCase())}</span></div>
+    ${probBar(a.p_up, a.p_flat, a.p_down)}
+    <div class="mut small num">↑ ${pct(a.p_up)} · → ${pct(a.p_flat)} · ↓ ${pct(a.p_down)} · puntuación <b>${a.score >= 0 ? '+' : ''}${Math.round(a.score)}</b></div>
+    <div class="mut small">Suelo ${s ? STATUS[s.estado]?.[0] + ' ' + money(s.precio) : '—'} · Techo ${t ? STATUS[t.estado]?.[0] + ' ' + money(t.precio) : '—'}</div>
+    <div class="small" data-lvl="${a.ticker}"></div>
+  </div>`;
+}
+
+function renderHome() {
+  const R = S.resumen;
+  const o = R.oportunidad_del_dia;
+  const a0 = o ? S.byTicker[o.ticker] : null;
+  const all = R.activos.flatMap((a) => a.oportunidades.map((x) => ({ ...x, a })));
+  const cl = R.clima;
+  const grp = LS.get('grupo', 'todo');
+  $('#app').innerHTML = `
+    ${R.demo ? '<div class="alert warn">Modo demo: datos sintéticos para probar la web.</div>' : ''}
+    ${oppHero(o, a0)}
+    <div class="card flex" style="margin-bottom:6px"><span style="font-size:1.6rem">${cl.icono}</span>
+      <div class="sp"><b>Clima de mercado: ${esc(cl.estado)}</b> <span class="mut num">(${cl.score >= 0 ? '+' : ''}${Math.round(cl.score)}/100)</span><br>
+      <span class="mut small">Tecnología ${esc(cl.por_grupo.tech || '—')} · Cripto ${esc(cl.por_grupo.crypto || '—')} · Oro y plata ${esc(cl.por_grupo.metales || '—')}</span></div>
+      <details style="margin:0;min-width:200px"><summary>¿Qué es esto?</summary><div>Resume el entorno general a partir del miedo (VIX), la tendencia de la bolsa, el dólar y los tipos de interés.<ul class="why">${cl.factores.map((f) => `<li>${esc(f.texto)} <span class="mut">(${f.puntos >= 0 ? '+' : ''}${Math.round(f.puntos)})</span></li>`).join('')}</ul></div></details>
+    </div>
+    ${all.length > 1 ? `<h2 id="opps">⭐ Todas las oportunidades claras de hoy</h2><div class="grid g4">${all.sort((x, y) => y.lb - x.lb).map((x) => {
+      const c = x.direccion === 'SUBIDA' ? C.g : C.r;
+      return `<div class="card acard" style="border-left:5px solid ${c};border-top-width:1px" onclick="location.hash='#/activo/${x.a.id}?t=oportunidad'"><b>${esc(x.a.nombre)}</b><br>
+        <span style="color:${c};font-weight:800">${x.direccion}</span> a ${esc(x.etiqueta)} · <b>${pct(x.prob)}</b> <span class="mut small">(mín. ${pct(x.lb)}, ${x.n} casos)</span>
+        <div class="mut small" style="margin-top:4px">⏱ ${esc(x.cuando_txt)}</div></div>`;
+    }).join('')}</div>` : ''}
+    <h2 class="flex"><span class="sp">📡 Todos los activos</span>
+      <span class="seg" id="grp">${[['todo', 'Todo'], ['tech', 'Tecnología'], ['crypto', 'Cripto'], ['metales', 'Oro y plata']].map(([k, l]) => `<button data-g="${k}" class="${grp === k ? 'on' : ''}">${l}</button>`).join('')}</span></h2>
+    <div class="grid g4" id="cards">${R.activos.filter((a) => grp === 'todo' || a.grupo === grp).map(assetCard).join('')}</div>
+    <p class="mut small" style="margin-top:14px">El análisis completo se recalcula solo cada 5 minutos con los precios en vivo; los precios de arriba van al instante.</p>`;
+  $$('#grp button').forEach((b) => b.onclick = () => { LS.set('grupo', b.dataset.g); renderHome(); });
+  R.activos.forEach(paintLevelAlerts);
+  Object.keys(S.live).forEach((t) => { if (S.byTicker[t]) paintLive(t); });
+}
+
+// ============================================================ FICHA DE ACTIVO
+async function renderAsset(arg) {
+  const [id, q] = (arg || '').split('?');
+  const a = S.byId[id];
+  if (!a) { location.hash = '#/'; return; }
+  const want = new URLSearchParams(q || '').get('t');
+  if (want) S.tab = want;
+  const r = S.detail[id];
+  const col = VCOL[r.veredicto] || C.m;
+  const m = r.perfiles.corto || {};
+  const rg = r.rango || {};
+  const tabs = [['resumen', '🧭 Resumen'], ['oportunidad', '★ Oportunidad'], ['grafica', '📈 Gráfica'], ['gemelos', '👯 Gemelos'],
+    ['niveles', '🧱 Suelo y techo'], ['catalizadores', '⚡ Catalizadores'], ['indicadores', '🔬 Indicadores'], ['simulador', '💶 Simulador'], ['noticias', '📰 Noticias']];
+  if (!tabs.some(([k]) => k === S.tab)) S.tab = 'resumen';
+  $('#app').innerHTML = `
+    <div class="ahead"><div><a href="#/" class="mut small">← Inicio</a><h1 style="margin:.2rem 0 0">${esc(r.nombre)} <span class="mut" style="font-size:1rem">${esc(r.ticker)}</span></h1></div>
+      <div style="text-align:right"><div class="lp num" data-live="${r.ticker}">${money(priceNow(a))}</div>
+      <div class="small num"><span data-chg="${r.ticker}">${sgn(r['cambio_1d_%'], 2)}</span> · <span class="mut" data-age="${r.ticker}"></span></div></div></div>
+    <div class="card verdict" style="border-left-color:${col};margin-top:12px">
+      <div class="flex"><span class="vch" style="background:${col}">${esc(r.veredicto)}</span>
+      <span class="mut">confianza <b>${esc(r.confianza)}</b> · puntuación <b>${r.score >= 0 ? '+' : ''}${Math.round(r.score)}</b>/100</span></div>
+      <div class="frase">${esc(r.frase)}</div>
+      <div class="mut small" style="margin-top:8px">🎯 <b>Momento:</b> ${esc(r.momento)}</div>
+    </div>
+    <div class="grid g5" style="margin-top:12px">
+      <div class="card"><div class="kl">↑ Sube ≥${nf(r['umbral_%'], 1)}% en ${r.horizonte_dias} sesiones</div><div class="kv g num">${pct(r.p_up)}</div><div class="mut small">normal ${pct(r.base.p_up)}</div></div>
+      <div class="card"><div class="kl">↓ Baja ≥${nf(r['umbral_%'], 1)}%</div><div class="kv r num">${pct(r.p_down)}</div><div class="mut small">normal ${pct(r.base.p_down)}</div></div>
+      <div class="card"><div class="kl">Rango probable 1 semana</div><div class="kv num" style="font-size:1.2rem">${money(rg.q10)} – ${money(rg.q90)}</div><div class="mut small">80% de probabilidad</div></div>
+      <div class="card"><div class="kl">Volatilidad</div><div class="kv" style="font-size:1.3rem">${esc(r.volatilidad)}</div><div class="mut small">${nf(r['volatilidad_anual_%'], 0)}% anual · ±${nf(100 * r.atr / r.precio, 1)}%/día</div></div>
+      <div class="card"><div class="kl">Tendencia de fondo</div><div class="kv" style="font-size:1.3rem">${esc(r.tendencia)}</div><div class="mut small">frente a la media de 200</div></div>
+    </div>
+    <div id="livebox"></div>
+    <div class="mut small" style="margin-top:8px">⏱ ${esc(r.cuando)}</div>
+    ${r.avisos.map((w) => `<div class="alert warn">⚠️ ${esc(w)}</div>`).join('')}
+    <div class="tabs" id="tabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}">${l}${k === 'oportunidad' && r.oportunidades.length ? ' ●' : ''}</button>`).join('')}</div>
+    <div id="tab"></div>`;
+  $$('#tabs button').forEach((b) => b.onclick = () => { S.tab = b.dataset.t; $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b)); renderTab(r); });
+  paintLiveBox(r);
+  renderTab(r);
+}
+
+function renderAssetHeader(r) {
+  // tras recalcular con precios en vivo, actualiza veredicto y probabilidades sin mover la pestaña abierta
+  const v = $('.verdict'); if (!v) return;
+  const col = VCOL[r.veredicto] || C.m;
+  v.style.borderLeftColor = col;
+  v.querySelector('.vch').textContent = r.veredicto; v.querySelector('.vch').style.background = col;
+  v.querySelector('.frase').textContent = r.frase;
+  paintLiveBox(r);
+}
+
+function paintLiveBox(r) {
+  const box = $('#livebox'); if (!box) return;
+  const l = S.live[r.ticker];
+  if (!l) { box.innerHTML = ''; return; }
+  const p = l.p; const items = [];
+  const d0 = 100 * (p / r.precio - 1);
+  items.push(`Desde el análisis (${money(r.precio)}) el precio se ha movido <b class="${d0 >= 0 ? 'g' : 'r'}">${sgn(d0, 2)}</b>.`);
+  if (r.suelo) { const ds = 100 * (p / r.suelo.precio - 1); items.push(ds < 0 ? `<b class="r">⚠ Está por DEBAJO del suelo ${money(r.suelo.precio)}: el suelo se está rompiendo.</b>` : `Suelo a <b>${sgn(-ds, 2)}</b>.`); }
+  if (r.techo) { const dt = 100 * (r.techo.precio / p - 1); items.push(dt < 0 ? `<b class="g">🚀 Ha superado el techo ${money(r.techo.precio)}.</b>` : `Techo a <b>${sgn(dt, 2)}</b>.`); }
+  if (r.plan) {
+    const pl = r.plan; const s = pl.lado === 'compra' ? 1 : -1; const res = s * 100 * (p / pl.entrada - 1);
+    if (s * (p - pl.stop) <= 0) items.push('<b class="r">El plan habría tocado el STOP.</b>');
+    else if (s * (p - pl.objetivo) >= 0) items.push('<b class="g">El plan ha alcanzado el OBJETIVO.</b>');
+    else items.push(`Plan: <b class="${res >= 0 ? 'g' : 'r'}">${sgn(res, 2)}</b> desde la entrada.`);
+  }
+  box.innerHTML = `<div class="alert info" style="margin-top:10px"><b>🔴 En vivo:</b> ${items.join(' · ')}</div>`;
+}
+
+function renderTab(r) {
+  if (S.chart) { S.chart.destroy(); S.chart = null; }
+  const el = $('#tab');
+  ({ resumen: tabResumen, oportunidad: tabOpp, grafica: tabChart, gemelos: tabTwins, niveles: tabLevels,
+    catalizadores: tabCats, indicadores: tabInd, simulador: tabSim, noticias: tabNews }[S.tab] || tabResumen)(r, el);
+}
+
+function tabResumen(r, el) {
+  const cs = r.consenso;
+  el.innerHTML = `<div class="grid g2"><div>
+    <h3>Por qué</h3><ul class="why">${r.razones.map((x) => `<li>${esc(x)}</li>`).join('')}${r.en_contra.map((x) => `<li class="r">En contra · ${esc(x)}</li>`).join('')}</ul>
+    <h3 style="margin-top:16px">Por plazos</h3>
+    ${Object.values(r.perfiles).map((p) => `<div class="card" style="margin-bottom:8px"><div class="flex"><b class="sp">${esc(p.label)}</b>${chip(p.veredicto, VCOL[p.veredicto] || C.m)}</div>
+      ${probBar(p.p_up, p.p_flat, p.p_down)}<div class="mut small num">↑ ${pct(p.p_up)} de subir ≥${nf(p['umbral_%'], 1)}% (hasta ${money(p.objetivo_up)}) · ↓ ${pct(p.p_down)} · rango 80%: ${money(p.rango.q10)} – ${money(p.rango.q90)}</div></div>`).join('')}
+    <details><summary>ⓘ ¿Cómo se calculan estas probabilidades?</summary><div>Hay tres modelos (1 semana, 1 mes y 3 meses) entrenados con más de 55 indicadores y validados siempre con fechas que no habían visto.
+      Las probabilidades están <b>calibradas</b>: si dicen 60%, en el pasado ocurrió aproximadamente el 60% de las veces. "Normal" es lo que pasa en este activo sin mirar nada (la tasa base).</div></details>
+  </div><div>
+    <div class="card" style="text-align:center">${gaugeSVG(r.score)}<div class="mut small">Puntuación Radar: −100 (muy bajista) … +100 (muy alcista)</div></div>
+    <div class="card" style="margin-top:10px"><b>Indicadores:</b> 🟢 ${cs.alcistas} a favor · 🔴 ${cs.bajistas} en contra · ⚪ ${cs.neutros} neutros</div>
+    ${r.plan ? `<div class="card" style="margin-top:10px"><h3>Plan</h3><div class="grid g3">
+      <div><div class="kl">Entrada</div><div class="kv num" style="font-size:1.2rem">${money(r.plan.entrada)}</div></div>
+      <div><div class="kl">Stop</div><div class="kv num r" style="font-size:1.2rem">${money(r.plan.stop)}</div><div class="mut small">−${nf(r.plan['riesgo_%'], 1)}%</div></div>
+      <div><div class="kl">Objetivo</div><div class="kv num g" style="font-size:1.2rem">${money(r.plan.objetivo)}</div><div class="mut small">+${nf(r.plan['beneficio_%'], 1)}%</div></div></div>
+      <p class="small">Beneficio/riesgo <b>${nf(r.plan.ratio, 1)}</b>. Para arriesgar solo el 1% de tu capital si salta el stop, invierte como máximo el <b>${pct(r.plan.tamano_para_1pct_riesgo)}</b> de tu capital.</p></div>` : ''}
+    <div class="card" style="margin-top:10px"><h3>Clima de mercado</h3><span style="font-size:1.4rem">${S.resumen.clima.icono}</span> ${esc(S.resumen.clima.estado)} · para este activo: <b>${esc(S.resumen.clima.por_grupo[r.grupo] || '—')}</b></div>
+  </div></div>`;
+}
+
+function tabOpp(r, el) {
+  if (!r.oportunidades.length) {
+    el.innerHTML = `<div class="alert info">Hoy no hay oportunidad clara en este activo. Una oportunidad clara exige que, en situaciones casi idénticas, el resultado haya sido el mismo al menos el ${pct(S.resumen.criterios.min_hit)} de las veces, con suficientes casos independientes y confirmado en datos que no se usaron para descubrirlo.</div>
+      ${r.condiciones_hoy.length ? `<h3>Lo que se cumple hoy en ${esc(r.nombre)}</h3>${r.condiciones_hoy.map((c) => `<details><summary>${esc(c)}</summary><div>${esc(r.condiciones_explicadas[c] || '')}</div></details>`).join('')}` : ''}`;
+    return;
+  }
+  el.innerHTML = r.oportunidades.map((o, i) => {
+    const up = o.direccion === 'SUBIDA'; const c = up ? C.g : C.r;
+    const cases = o.casos || [];
+    return `<div class="card" style="border-left:6px solid ${c};margin-bottom:12px">
+      <div class="bell">★ Oportunidad clara · ${esc(o.fuente)}</div>
+      <h2 style="margin:.3rem 0">${o.direccion} a ${esc(o.etiqueta)} · <span style="color:${c}">${pct(o.prob)}</span></h2>
+      <div class="mut">Mínimo estadístico ${pct(o.lb)} · ${o.n} casos independientes · movimiento típico ${sgn(o['ret_med_%'])} (el 80% de los casos, entre ${sgn(o['ret_p10_%'])} y ${sgn(o['ret_p90_%'])})</div>
+      <div style="margin-top:8px">⏱ <b>Cuándo:</b> ${esc(o.cuando_txt)} · 🎯 objetivo típico <b>${money(o.objetivo)}</b></div>
+      ${o.condiciones ? `<h3 style="margin-top:14px">Siempre que se han dado estas condiciones a la vez…</h3>
+        ${o.condiciones.map((cn) => `<details><summary>✔ ${esc(cn)}</summary><div>${esc(o.explicaciones?.[cn] || '')}</div></details>`).join('')}
+        <p>…ha pasado esto: en <b>${o.n}</b> ocasiones independientes el precio ${up ? 'subió' : 'bajó'} a ${esc(o.etiqueta)} el <b>${pct(o.prob)}</b> de las veces (lo normal en este grupo es ${pct(o.tasa_normal)}).
+        Se descubrió con datos antiguos (${pct(o.acierto_descubrimiento)} en ${o.n_descubrimiento} casos) y se <b>confirmó</b> con datos que no se usaron para encontrarlo (${pct(o.acierto_validacion)} en ${o.n_validacion} casos).</p>`
+        : `<p>Los <b>${o.n}</b> momentos más parecidos de la historia (mismo RSI, tendencia, volatilidad, distancia a las medias, impulso y contexto de mercado) acabaron en ${o.direccion.toLowerCase()} a ${esc(o.etiqueta)} el ${pct(o.prob_bruta ?? o.prob)} de las veces.
+           Ajustado con el historial real del método, la probabilidad fiable es del <b>${pct(o.prob)}</b>. Lo verás con detalle en la pestaña <i>Gemelos</i>.</p>`}
+      ${o.catalizadores?.length ? `<p>⚡ <b>Catalizadores dentro de esa ventana:</b> ${o.catalizadores.slice(0, 4).map((x) => `${esc(x.titulo)} (${dES(x.fecha)})`).join(' · ')}</p>` : ''}
+      ${cases.length ? `<details><summary>📋 Ver cada caso histórico (${cases.length}) y su resultado</summary><div>
+        ${histSVG(cases.map((x) => x['ret_%']), c)}
+        <div class="tablewrap" style="max-height:340px"><table><tr><th>Fecha</th><th>Activo</th><th>Precio</th><th>Resultado a ${esc(o.etiqueta)}</th><th></th><th>Periodo</th></tr>
+        ${cases.map((x) => `<tr><td>${dES(x.fecha)}</td><td>${esc(x.activo)}</td><td class="num">${money(x.precio)}</td><td class="num ${x['ret_%'] >= 0 ? 'g' : 'r'}">${sgn(x['ret_%'])}</td><td>${x.acierto ? '✅' : '❌'}</td><td class="mut">${esc(x.periodo)}</td></tr>`).join('')}</table></div></div></details>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function tabChart(r, el) {
+  el.innerHTML = `<div class="flex" style="margin-bottom:8px"><span class="seg" id="rng">${['1M', '3M', '6M', '1A'].map((k) => `<button data-k="${k}" class="${k === '6M' ? 'on' : ''}">${k}</button>`).join('')}</span><span class="sp"></span>
+    <span class="mut small">La última vela se mueve en directo</span></div>
+    <div class="chart" id="pc"></div><div class="chart sm" id="rc"></div>
+    <div class="legend"><span><i style="background:${C.y}"></i>Media 50</span><span><i style="background:${C.b}"></i>Media 200</span><span><i style="background:#5a6b8a"></i>Bollinger</span>
+    <span><i style="background:${C.g}"></i>Suelo</span><span><i style="background:${C.r}"></i>Techo</span><span><i style="background:#cfd8e6"></i>Rango probable 1 semana</span><span>▲▼ Señales pasadas del modelo</span><span><i style="background:${C.p}"></i>RSI</span></div>
+    <p class="mut small">Las líneas gruesas son el suelo y el techo principales. Los triángulos son señales que el modelo habría dado en el pasado sin conocer el futuro.</p>`;
+  if (!window.LightweightCharts) { el.insertAdjacentHTML('afterbegin', '<div class="alert warn">No se pudo cargar la librería de gráficas.</div>'); return; }
+  S.chart = buildChart(r, $('#pc'), $('#rc'));
+  $$('#rng button').forEach((b) => b.onclick = () => { $$('#rng button').forEach((x) => x.classList.toggle('on', x === b)); S.chart.range(b.dataset.k); });
+}
+
+function buildChart(r, el, elR) {
+  const LC = window.LightweightCharts;
+  const opts = { layout: { background: { color: 'transparent' }, textColor: '#8ea0bf', fontFamily: 'Inter' },
+    grid: { vertLines: { color: '#161f31' }, horzLines: { color: '#161f31' } }, rightPriceScale: { borderColor: C.line },
+    timeScale: { borderColor: C.line, rightOffset: 8,
+      tickMarkFormatter: (t) => { const d = typeof t === 'string' ? new Date(t + 'T12:00:00') : new Date(t.year, t.month - 1, t.day, 12);
+        return d.getDate() === 1 || d.getDate() <= 3 ? d.toLocaleDateString('es-ES', { month: 'short' }) : String(d.getDate()); } },
+    localization: { locale: 'es-ES', dateFormat: 'dd/MM/yyyy', priceFormatter: (p) => money(p) },
+    crosshair: { mode: 0 }, autoSize: true };
+  const ch = LC.createChart(el, opts);
+  const g = r.grafica; const n = g.t.length;
+  const cs = ch.addCandlestickSeries({ upColor: C.g, downColor: C.r, borderVisible: false, wickUpColor: C.g, wickDownColor: C.r });
+  const bars = g.t.map((t, i) => ({ time: t, open: g.open[i], high: g.high[i], low: g.low[i], close: g.close[i] })).filter((b) => ok(b.close));
+  cs.setData(bars);
+  const line = (key, color, w = 1.5, style = 0) => { const s = ch.addLineSeries({ color, lineWidth: w, lineStyle: style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    s.setData(g.t.map((t, i) => ({ time: t, value: g[key][i] })).filter((p) => ok(p.value))); return s; };
+  line('sma50', C.y); line('sma200', C.b, 2); line('bb_up', '#3d4a66', 1, 2); line('bb_low', '#3d4a66', 1, 2);
+  const mainP = [r.suelo?.precio, r.techo?.precio];
+  r.niveles.forEach((lv) => {
+    const main = mainP.some((p) => p && Math.abs(p - lv.precio) < 1e-9);
+    const z = lv.tipo === 'suelo' ? r.suelo : r.techo;
+    cs.createPriceLine({ price: lv.precio, color: lv.tipo === 'suelo' ? C.g : C.r, lineWidth: main ? 2 : 1, lineStyle: main ? 0 : 2, axisLabelVisible: main,
+      title: main ? `${lv.tipo} ${z ? STATUS[z.estado]?.[0] || '' : ''} aguanta ${pct(z?.p_aguanta)}` : '' });
+  });
+  const last = bars[bars.length - 1];
+  const p = r.perfiles.corto;
+  if (p && p.rango && ok(p.rango.q10)) {
+    const fut = addSessions(last.time, p.h, r.cripto);
+    [['q90', '#cfd8e6'], ['q50', '#8ea0bf'], ['q10', '#cfd8e6']].forEach(([k, c]) => {
+      const s = ch.addLineSeries({ color: c, lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      s.setData([{ time: last.time, value: last.close }, { time: fut, value: p.rango[k] }]);
+    });
+  }
+  cs.setMarkers((g.senales || []).map((m) => ({ time: m.t, position: m.lado === 'compra' ? 'belowBar' : 'aboveBar', color: m.lado === 'compra' ? C.g : C.r,
+    shape: m.lado === 'compra' ? 'arrowUp' : 'arrowDown', text: '' })));
+  const chR = LC.createChart(elR, { ...opts, rightPriceScale: { borderColor: C.line, scaleMargins: { top: .1, bottom: .1 } } });
+  const rs = chR.addLineSeries({ color: C.p, lineWidth: 1.5, priceLineVisible: false });
+  rs.setData(g.t.map((t, i) => ({ time: t, value: g.rsi[i] })).filter((x) => ok(x.value)));
+  rs.createPriceLine({ price: 70, color: '#ff6b6b66', lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+  rs.createPriceLine({ price: 30, color: '#3ddc9766', lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+  const sync = (src, dst) => src.timeScale().subscribeVisibleLogicalRangeChange((rg) => { if (rg) dst.timeScale().setVisibleLogicalRange(rg); });
+  sync(ch, chR); sync(chR, ch);
+  const range = (k) => { const days = { '1M': 22, '3M': 66, '6M': 130, '1A': n }[k]; ch.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - days), to: bars.length + 8 }); };
+  range('6M');
+  let cur = { ...last };
+  const today = isoDay(new Date());
+  return {
+    ticker: r.ticker, range,
+    tick(px) {
+      if (cur.time < today && (r.cripto || [1, 2, 3, 4, 5].includes(new Date().getDay()))) cur = { time: today, open: cur.close, high: px, low: px, close: px };
+      cur = { ...cur, high: Math.max(cur.high, px), low: Math.min(cur.low, px), close: px };
+      cs.update(cur);
+    },
+    destroy() { try { ch.remove(); chR.remove(); } catch { /* */ } },
+  };
+}
+
+function tabTwins(r, el) {
+  const g = r.gemelos;
+  if (!g || !g.n) { el.innerHTML = '<div class="alert info">Sin gemelos disponibles.</div>'; return; }
+  const H = LS.get('fanH', 63);
+  const rows = g.horizontes || [];
+  el.innerHTML = `<p>Hemos buscado en toda la historia los <b>${g.n} momentos más parecidos a hoy</b> (similitud media ${Math.round(g.similitud_media)}/100). Cada línea gris es lo que pasó después en uno de ellos:</p>
+    <div class="flex"><span class="seg" id="fh">${[[21, '1 mes'], [63, '3 meses'], [126, '6 meses']].map(([k, l]) => `<button data-h="${k}" class="${H === k ? 'on' : ''}">${l}</button>`).join('')}</span></div>
+    <div id="fan">${fanSVG(g, r.precio, H)}</div>
+    <h3>¿Cuántos subieron en cada plazo?</h3>${twinBars(rows)}
+    <details><summary>ⓘ ¿Por qué hay una barra "fiable"?</summary><div>Al validar el método en el pasado vimos que los parecidos históricos exageran: cuando decían 85%, acertaban bastante menos.
+      La barra intensa corrige ese exceso con el historial real del método, para que el número sea de fiar.</div></details>
+    <h3 style="margin-top:14px">¿Cuándo?</h3><ul class="why">${Object.entries(g.timing || {}).map(([k, x]) => ok(x.dias_mediana) ? `<li>Subir <b>+${nf(x['objetivo_%'], 1)}%</b> (${esc(S.resumen.perfiles[k].label.split('(')[0].trim())}): lo consiguió el ${pct(x['llega_%'])} de los casos
+      (antes de caer lo mismo: ${pct(x['llega_antes_que_caida_%'])}), normalmente entre el día <b>${Math.round(x.dias_p25)}</b> y el <b>${Math.round(x.dias_p75)}</b> (típico: día ${Math.round(x.dias_mediana)} → ${dES(addSessions(r.fecha.slice(0, 10), x.dias_mediana, r.cripto))}).</li>` : '').join('')}</ul>
+    <details><summary>📋 Ver cada momento parecido y qué pasó después</summary><div><div class="tablewrap"><table><tr><th>Fecha</th><th>Activo</th><th>Similitud</th>${[5, 10, 21, 63, 126].map((h) => `<th>${HLABEL[h]}</th>`).join('')}</tr>
+      ${(g.casos || []).map((x) => `<tr><td>${dES(x.fecha)}</td><td>${esc(x.activo)}</td><td><span class="pbar"><span style="width:${x.similitud}%"></span></span>${Math.round(x.similitud)}</td>${[5, 10, 21, 63, 126].map((h) => `<td class="num ${x['fr_' + h] >= 0 ? 'g' : 'r'}">${sgn(x['fr_' + h])}</td>`).join('')}</tr>`).join('')}</table></div></div></details>`;
+  $$('#fh button').forEach((b) => b.onclick = () => { LS.set('fanH', +b.dataset.h); tabTwins(r, el); });
+}
+
+function tabLevels(r, el) {
+  const card = (z) => {
+    if (!z) return '<div class="card mut">No detectado.</div>';
+    const [ic, c] = STATUS[z.estado] || ['', C.m];
+    return `<div class="card" style="border-top:3px solid ${c}"><div class="bell">${z.tipo}</div>
+      <h2 style="margin:.2rem 0">${ic} ${money(z.precio)} · ${esc(z.estado)}</h2>
+      <div class="mut small">a ${sgn(z['distancia_%'])} del precio del análisis · ${z.pruebas_ok}/${z.pruebas_total} pruebas superadas</div>
+      ${probBar(z.p_aguanta, 0, z.p_rompe)}<div>Aguanta <b>${pct(z.p_aguanta)}</b> <span class="mut">(un nivel normal aguanta ${pct(z.tasa_normal)})</span> · Rompe <b>${pct(z.p_rompe)}</b></div>
+      <div style="margin:8px 0">Si aguanta → <b>${money(z.si_aguanta_va_a)}</b> · Si rompe → <b>${money(z.si_rompe_va_a)}</b></div>
+      ${Object.entries(z.pruebas).map(([k, v]) => `<div class="test"><span>${v ? '✅' : '▫️'}</span><span class="${v ? '' : 'mut'}">${esc(k)}</span></div>`).join('')}
+      <div class="mut small" style="margin-top:8px">Detectado por: ${z.nivel.metodos.map(esc).join(', ')}</div></div>`;
+  };
+  el.innerHTML = `<div class="grid g2">${card(r.suelo)}${card(r.techo)}</div>
+    <details><summary>ⓘ ¿Cómo se certifica un suelo?</summary><div>Siete métodos independientes buscan niveles: máximos y mínimos a varias escalas, perfil de volumen, medias, Fibonacci, VWAP, máximos y mínimos anuales y números redondos.
+    Después se pasan <b>12 pruebas</b>, y un modelo entrenado con miles de visitas históricas a niveles calcula la probabilidad de que aguante.
+    <b>CERTIFICADO</b> significa probabilidad claramente superior a la normal y al menos 8 de 12 pruebas superadas. Nunca es una garantía.</div></details>`;
+}
+
+function tabCats(r, el) {
+  const ic = { macro: '🏛️', empresa: '🏢', sector: '🏭', mercado: '📆', cripto: '₿', estacional: '🗓️', 'técnico': '📐' };
+  const cc = { ALTO: C.r, MEDIO: C.y, BAJO: C.m };
+  el.innerHTML = r.catalizadores.length ? r.catalizadores.slice(0, 16).map((c) => `<details><summary>${ic[c.tipo] || '•'} <b>${dShort(c.fecha)}</b> · ${c.dias === 0 ? 'hoy' : `en ${c.dias} días`} · ${esc(c.titulo)} ${chip(c.impacto, cc[c.impacto])}</summary><div>${esc(c.explicacion)}</div></details>`).join('')
+    + '<p class="mut small">Fechas de la Fed: calendario oficial. Macro y resultados: se actualizan solos desde las fuentes en cada análisis.</p>'
+    : '<div class="alert info">Sin catalizadores en el horizonte.</div>';
+}
+
+function tabInd(r, el) {
+  el.innerHTML = `<p class="mut small">Pulsa cualquier indicador para ver qué es y qué significa hoy.</p><div class="grid g2">${[0, 1].map((col) => `<div>${r.lecturas.filter((_, i) => i % 2 === col).map((x) => `<details><summary>${x.sesgo > 0 ? '🟢' : x.sesgo < 0 ? '🔴' : '⚪'} ${esc(x.nombre)} <span class="mut num">· ${esc(x.valor)}</span></summary>
+    <div><b>Hoy:</b> ${esc(x.lectura)}<br><span class="mut">${esc(x.que_es)}</span></div></details>`).join('')}</div>`).join('')}</div>`;
+}
+
+function tabSim(r, el) {
+  const cap = LS.get('capital', 1000);
+  const rows = (r.gemelos?.horizontes || []);
+  el.innerHTML = `<div class="flex"><label>¿Cuánto invertirías? (€)</label><input type="number" id="cap" value="${cap}" min="100" step="100" style="max-width:160px"></div><div id="simout"></div>`;
+  const draw = () => {
+    const c = Math.max(1, +$('#cap').value || 1000); LS.set('capital', c);
+    const data = rows.map((h) => ({ l: h.etiqueta, bad: c * h['ret_p10_%'] / 100, mid: c * h['ret_med_%'] / 100, good: c * h['ret_p90_%'] / 100, p: h.p_cal_up ?? h.p_up }));
+    $('#simout').innerHTML = `${simSVG(data)}<div class="tablewrap" style="margin-top:8px"><table><tr><th>Plazo</th><th>Caso malo (10%)</th><th>Caso típico</th><th>Caso bueno (90%)</th><th>Prob. de ganar</th></tr>
+      ${data.map((d) => `<tr><td>${esc(d.l)}</td><td class="num r">${nf(c + d.bad, 0)} €</td><td class="num">${nf(c + d.mid, 0)} €</td><td class="num g">${nf(c + d.good, 0)} €</td><td><span class="pbar"><span style="width:${100 * d.p}%"></span></span>${pct(d.p)}</td></tr>`).join('')}</table></div>
+      <p class="mut small">Basado en lo que ocurrió en los momentos históricos más parecidos a hoy. No incluye comisiones ni impuestos.</p>
+      ${r.plan ? `<div class="alert info">Gestión del riesgo: con el stop en ${money(r.plan.stop)} (−${nf(r.plan['riesgo_%'], 1)}%), para no perder más del 1% de un capital total de ${nf(c * 10, 0)} € invertirías como máximo <b>${nf(Math.min(c * 10, c * 10 * r.plan.tamano_para_1pct_riesgo), 0)} €</b>.</div>` : ''}`;
+  };
+  $('#cap').oninput = draw; draw();
+}
+
+async function tabNews(r, el) {
+  const key = LS.get('finnhub', '');
+  if (!key) { el.innerHTML = '<div class="alert info">Para ver noticias en directo añade tu clave gratuita de Finnhub en <a href="#/ajustes"><b>⚙️ Ajustes</b></a>.</div>'; return; }
+  const load = async () => {
+    const to = isoDay(new Date()); const from = isoDay(new Date(Date.now() - 7 * 864e5));
+    let url;
+    if (r.grupo === 'tech') url = `https://finnhub.io/api/v1/company-news?symbol=${FINNHUB[r.ticker]}&from=${from}&to=${to}&token=${key}`;
+    else url = `https://finnhub.io/api/v1/news?category=${r.grupo === 'crypto' ? 'crypto' : 'general'}&token=${key}`;
+    try {
+      let items = await (await fetch(url)).json();
+      if (!Array.isArray(items)) throw new Error();
+      if (r.grupo === 'metales') items = items.filter((x) => /gold|silver|bullion|precious|fed|dollar|oro|plata/i.test(x.headline + ' ' + x.summary));
+      if (r.grupo === 'crypto') { const k = { 'BTC-USD': /bitcoin|btc/i, 'ETH-USD': /ether|eth/i, 'SOL-USD': /solana|sol\b/i }[r.ticker]; const f = items.filter((x) => k.test(x.headline + ' ' + x.summary)); if (f.length >= 3) items = f; }
+      items = items.slice(0, 15);
+      if (!$('#tab') || S.tab !== 'noticias') return;
+      el.innerHTML = (items.length ? items.map((x) => `<div class="newsitem"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(x.headline)}</b></a>
+        <div class="mut small">${esc(x.source)} · ${new Date(x.datetime * 1000).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+        ${x.summary ? `<div class="small" style="margin-top:4px;color:#b9c7de">${esc(x.summary.slice(0, 260))}${x.summary.length > 260 ? '…' : ''}</div>` : ''}</div>`).join('') : '<div class="mut">Sin titulares recientes.</div>')
+        + `<p class="mut small">Titulares de Finnhub · se actualizan cada 2 minutos · ${new Date().toLocaleTimeString('es-ES')}</p>`;
+    } catch { el.innerHTML = '<div class="alert warn">No se pudieron cargar las noticias (revisa la clave en Ajustes).</div>'; }
+  };
+  el.innerHTML = '<div class="mut">Cargando titulares…</div>';
+  await load();
+  const h = setInterval(() => { if (S.tab === 'noticias' && S.route.startsWith('activo/')) load(); else clearInterval(h); }, NEWS_MS);
+}
+
+// ============================================================ ACIERTOS
+function journalRecord(res) {
+  const J = LS.get('diario', []); const d = today();
+  res.forEach((r) => {
+    const o = r.oportunidades[0];
+    const row = { d, t: r.ticker, n: r.nombre, p: r.precio, atr: r.atr, v: r.veredicto, pu: r.p_up, pd: r.p_down,
+      op: o ? { dir: o.direccion, h: o.h, prob: o.prob, et: o.etiqueta, src: o.fuente } : null };
+    const k = J.findIndex((x) => x.d === d && x.t === r.ticker);
+    if (k >= 0) J[k] = row; else J.push(row);
+  });
+  LS.set('diario', J.slice(-6000));
+}
+function liveLedger() {
+  const J = LS.get('diario', []), rows = [];
+  const barsOf = (t) => S.brain?.data.find((x) => x.a.t === t)?.bars || [];
+  J.forEach((x) => {
+    const fut = barsOf(x.t).filter((b) => b.t > x.d);
+    if (x.op) {
+      const done = fut.length >= x.op.h; const ret = done ? fut[x.op.h - 1].c / x.p - 1 : NaN; const ok = x.op.dir === 'SUBIDA' ? ret > 0 : ret < 0;
+      rows.push({ fecha: x.d, activo: x.n, precio: x.p, dijo: `OPORTUNIDAD CLARA · ${x.op.dir} a ${x.op.et} · ${Math.round(100 * x.op.prob)}% (${x.op.src})`, prob_dada: x.op.prob,
+        paso: done ? `${ret >= 0 ? 'Subió' : 'Bajó'} ${(100 * ret).toFixed(1)}% en ${x.op.et}` : 'pendiente', resultado: done ? (ok ? '✅ ACIERTO' : '❌ FALLO') : '⏳ EN CURSO', 'ret_%': done ? 100 * ret * (x.op.dir === 'SUBIDA' ? 1 : -1) : NaN });
+    }
+    if (/COMPRA|VENTA/.test(x.v) && !/OPORTUNIDAD/.test(x.v)) {
+      const side = /COMPRA/.test(x.v) ? 1 : -1, H = 5, U = x.p + 1.5 * x.atr, D = x.p - 1.5 * x.atr; let res = null, th = 0;
+      if (fut.length >= H) { res = 0; for (let q = 0; q < H; q++) { const b = fut[q]; if (b.h >= U || b.l <= D) { res = b.h >= U && b.l <= D ? (b.c >= x.p ? 1 : -1) : b.h >= U ? 1 : -1; th = q + 1; break; } } }
+      const ok = res === side, bad = res === -side;
+      rows.push({ fecha: x.d, activo: x.n, precio: x.p, dijo: `${x.v} · ${Math.round(100 * (side === 1 ? x.pu : x.pd))}% en 5 sesiones`, prob_dada: side === 1 ? x.pu : x.pd,
+        paso: res === null ? 'pendiente' : ok ? `Llegó al objetivo en ${th} sesiones` : bad ? `Tocó el stop en ${th} sesiones` : 'Se quedó lateral',
+        resultado: res === null ? '⏳ EN CURSO' : ok ? '✅ ACIERTO' : bad ? '❌ FALLO' : '➖ SIN MOVIMIENTO', 'ret_%': res === null ? NaN : 100 * side * (fut[H - 1].c / x.p - 1) });
+    }
+  });
+  return rows.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+}
+function ledgerSummary(rows) {
+  const done = rows.filter((x) => !x.resultado.includes('EN CURSO'));
+  if (!done.length) return { n: 0, en_curso: rows.length };
+  const ok = done.filter((x) => x.resultado.includes('ACIERTO')).length, bad = done.filter((x) => x.resultado.includes('FALLO')).length;
+  const rets = done.map((x) => x['ret_%']).filter(Number.isFinite);
+  return { n: done.length, aciertos: ok, fallos: bad, acierto_real: ok / done.length, prob_prometida: done.reduce((s2, x) => s2 + x.prob_dada, 0) / done.length,
+    'ret_medio_%': rets.length ? rets.reduce((a, b) => a + b, 0) / rets.length : NaN, en_curso: rows.length - done.length };
+}
+function ledgerCalib(rows) {
+  const done = rows.filter((x) => !x.resultado.includes('EN CURSO')); const bins = [[0, 0.3], [0.3, 0.4], [0.4, 0.5], [0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 0.9], [0.9, 1.01]];
+  return bins.map(([a, b]) => { const g = done.filter((x) => x.prob_dada >= a && x.prob_dada < b); return g.length ? { tramo: `${Math.round(100 * a)}-${Math.min(100, Math.round(100 * b))}%`, prometido: g.reduce((s2, x) => s2 + x.prob_dada, 0) / g.length, real: g.filter((x) => x.resultado.includes('ACIERTO')).length / g.length, casos: g.length } : null; }).filter(Boolean);
+}
+
+async function renderTrack() {
+  const hist = historicalLedger(S.brain.ctx);
+  const D0 = { vivo: liveLedger(), gemelos: hist.filter((x) => x.fuente === 'gemelos'), modelo: hist.filter((x) => x.fuente === 'modelo') };
+  const d = Object.fromEntries(Object.entries(D0).map(([k, v]) => [k, { resumen: ledgerSummary(v), calibracion: ledgerCalib(v), filas: v }]));
+  const src = LS.get('trackSrc', d.vivo?.resumen?.n ? 'vivo' : 'modelo');
+  const texts = { vivo: 'Veredictos guardados en cada análisis y comprobados cuando pasó su plazo. Es la medida más honesta.',
+    gemelos: 'Situaciones en las que los gemelos coincidían al menos un 85% (sin corregir), simuladas en el pasado con la información disponible en cada fecha. Si aquí el acierto real queda por debajo de lo prometido, esa es justo la razón por la que el Radar CORRIGE hoy la probabilidad de los gemelos con este historial antes de mostrarla.',
+    modelo: 'Cada predicción a 1 semana que el Radar habría hecho en el pasado (una cada 12 sesiones por activo), usando solo la información disponible en cada fecha. Aquí se ve si sus porcentajes son de fiar: si dijo 40%, debería haber acertado cerca del 40%.' };
+  const D = d[src] || { resumen: { n: 0 }, filas: [], calibracion: [] };
+  const s = D.resumen;
+  $('#app').innerHTML = `<h1>✅ Aciertos y fallos del Radar</h1>
+    <p>Cada predicción con <b>lo que dijo</b>, <b>la probabilidad que dio</b> y <b>lo que pasó de verdad</b>. La prueba de fuego: si promete 70%, debe acertar cerca del 70%.</p>
+    <span class="seg" id="src">${[['vivo', 'En vivo'], ['gemelos', 'Oportunidades claras (histórico)'], ['modelo', 'Todas las predicciones (histórico)']].map(([k, l]) => `<button data-s="${k}" class="${k === src ? 'on' : ''}">${l}</button>`).join('')}</span>
+    <p class="mut small">${texts[src]}</p>
+    ${s.n ? `<div class="grid g5">
+      <div class="card"><div class="kl">Evaluadas</div><div class="kv num">${s.n}</div></div>
+      <div class="card"><div class="kl">✅ Aciertos</div><div class="kv num g">${s.aciertos}</div></div>
+      <div class="card"><div class="kl">❌ Fallos</div><div class="kv num r">${s.fallos}</div></div>
+      <div class="card"><div class="kl">Acierto real</div><div class="kv num">${pct(s.acierto_real)}</div><div class="mut small">prometía ${pct(s.prob_prometida)}</div></div>
+      <div class="card"><div class="kl">Resultado medio</div><div class="kv num">${sgn(s['ret_medio_%'], 2)}</div></div></div>
+      ${s.en_curso ? `<p class="mut small">⏳ ${s.en_curso} predicciones aún en curso.</p>` : ''}
+      <h3 style="margin-top:14px">Lo que prometió frente a lo que acertó</h3>${calibSVG(D.calibracion)}
+      <div class="flex" style="margin:12px 0"><select id="fa"><option value="">Todos los activos</option>${[...new Set(D.filas.map((x) => x.activo))].sort().map((x) => `<option>${esc(x)}</option>`).join('')}</select>
+      <select id="fr"><option value="">Todos los resultados</option>${[...new Set(D.filas.map((x) => x.resultado))].map((x) => `<option>${esc(x)}</option>`).join('')}</select></div>
+      <div class="tablewrap" id="ledger"></div>`
+      : `<div class="alert info">Aún no hay predicciones evaluadas aquí. ${src === 'vivo' ? 'El Radar guarda solo sus veredictos en cada análisis y los evalúa cuando pasa su plazo. Mientras tanto, mira las pestañas de histórico.' : ''}</div>`}`;
+  $$('#src button').forEach((b) => b.onclick = () => { LS.set('trackSrc', b.dataset.s); renderTrack(); });
+  if (!s.n) return;
+  const draw = () => {
+    const fa = $('#fa').value, fr = $('#fr').value;
+    const rows = D.filas.filter((x) => (!fa || x.activo === fa) && (!fr || x.resultado === fr)).slice(0, 600);
+    $('#ledger').innerHTML = `<table><tr><th>Fecha</th><th>Activo</th><th>Precio</th><th>Qué dijo</th><th>Prob. dada</th><th>Qué pasó</th><th>Resultado</th><th>Rentab.</th></tr>
+      ${rows.map((x) => `<tr><td>${dES(x.fecha)}</td><td>${esc(x.activo)}</td><td class="num">${money(x.precio)}</td><td>${esc(x.dijo)}</td>
+      <td><span class="pbar"><span style="width:${100 * x.prob_dada}%"></span></span>${pct(x.prob_dada)}</td><td>${esc(x.paso)}</td><td>${esc(x.resultado)}</td>
+      <td class="num ${x['ret_%'] >= 0 ? 'g' : 'r'}">${sgn(x['ret_%'], 2)}</td></tr>`).join('')}</table>`;
+  };
+  $('#fa').onchange = draw; $('#fr').onchange = draw; draw();
+}
+
+// ============================================================ CALENDARIO
+async function renderCalendar() {
+  const seen = new Map();
+  S.resumen.activos.forEach((a) => a.catalizadores.forEach((c) => {
+    if (c.tipo === 'técnico' || c.tipo === 'estacional') return;
+    const k = c.fecha + c.titulo; if (!seen.has(k)) seen.set(k, { ...c, activos: new Set() }); seen.get(k).activos.add(a.nombre);
+  }));
+  const items = [...seen.values()].sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+  const ic = { macro: '🏛️', empresa: '🏢', sector: '🏭', mercado: '📆', cripto: '₿' }, cc = { ALTO: C.r, MEDIO: C.y, BAJO: C.m };
+  $('#app').innerHTML = `<h1>🗓️ Agenda de catalizadores</h1><p class="mut">Fed, resultados empresariales, vencimientos y eventos cripto que afectan a tus activos. Se actualiza en cada análisis.</p>
+    ${items.map((c) => `<details><summary>${ic[c.tipo] || '•'} <b>${dShort(c.fecha)}</b> · ${c.dias === 0 ? 'hoy' : `en ${c.dias} días`} · ${esc(c.titulo)} ${chip(c.impacto, cc[c.impacto])}</summary>
+      <div>${esc(c.explicacion)}<br><span class="mut small">Afecta a: ${[...c.activos].map(esc).join(', ')}</span></div></details>`).join('')}
+    <p class="mut small">Fechas de la Fed: calendario oficial. Resultados: Finnhub (necesita tu clave).</p>`;
+}
+
+// ============================================================ GUÍA
+function renderGuide() {
+  const gl = S.resumen?.glosario || {};
+  $('#app').innerHTML = `<h1>📚 Guía rápida</h1>
+    <div class="card"><h3>Cómo leer el Radar en 30 segundos</h3><ol class="why">
+      <li><b>🔔 Oportunidad del día:</b> lo más claro que ha encontrado hoy entre todos los activos. Si no hay nada, te lo dice.</li>
+      <li><b>Veredicto:</b> COMPRA, VENTA o NEUTRAL a 1 semana, y ★ OPORTUNIDAD CLARA cuando el pasado fue casi unánime y se ha confirmado.</li>
+      <li><b>Probabilidades:</b> compáralas siempre con lo <i>normal</i> del activo. Un 45% puede ser muy bueno si lo normal es un 30%.</li>
+      <li><b>Cuándo:</b> la ventana de fechas en la que, en casos parecidos, se produjo el movimiento.</li>
+      <li><b>Suelo y techo:</b> dónde suele frenarse el precio y con qué probabilidad aguanta.</li>
+      <li><b>Aciertos y fallos:</b> compruébalo tú mismo. Si promete 70%, debe acertar cerca del 70%.</li></ol></div>
+    <h2>Los filtros de una oportunidad clara</h2><ul class="why"><li>Al menos un <b>85%</b> de los casos en la misma dirección.</li>
+      <li>Al menos <b>20 casos independientes</b> (días seguidos o activos que se mueven juntos cuentan como uno) y un mínimo estadístico (Wilson 95%) de al menos el 70%.</li>
+      <li><b>Confirmada</b> en un periodo que no se usó para descubrirla y no contradicha por el modelo de ese plazo.</li></ul>
+    <h2>Qué significa cada indicador</h2>${Object.entries(gl).map(([k, v]) => `<details><summary>${esc(k)}</summary><div>${esc(v)}</div></details>`).join('')}`;
+}
+
+// ============================================================ AJUSTES
+function renderSettings() {
+  const key = LS.get('finnhub', '');
+  const notif = LS.get('notif', false);
+  $('#app').innerHTML = `<h1>⚙️ Ajustes</h1>
+    <div class="card" style="margin-bottom:12px"><h3>1 · Datos históricos (Twelve Data)</h3>
+      <p class="mut small">Necesaria para analizar acciones, oro y plata. Gratis en <a class="g" href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> → <i>API Keys</i>. Se guarda solo en este navegador.</p>
+      <div class="flex"><input type="text" id="tkey" placeholder="Tu clave de Twelve Data" value="${esc(LS.get('twelve', ''))}" autocomplete="off" spellcheck="false" style="max-width:420px">
+      <button class="btn pri" id="savet">Guardar y analizar</button></div><div id="tmsg" class="small" style="margin-top:8px"></div></div>
+    <div class="card"><h3>2 · Precios en vivo, resultados y noticias (Finnhub)</h3>
+      <p class="mut small">Pega tu clave gratuita de <b>Finnhub</b> (finnhub.io → Dashboard → API key). Se guarda <b>solo en este navegador</b>: no se sube a GitHub ni la ve nadie más. En cada dispositivo (PC y móvil) tendrás que pegarla una vez.</p>
+      <div class="flex"><input type="text" id="key" placeholder="Tu clave de Finnhub" value="${esc(key)}" autocomplete="off" spellcheck="false" style="max-width:420px">
+      <button class="btn pri" id="savekey">Guardar y conectar</button>${key ? '<button class="btn" id="delkey">Borrar</button>' : ''}</div><div id="keymsg" class="small" style="margin-top:8px"></div></div>
+    <div class="card" style="margin-top:12px"><h3>Avisos de oportunidades claras</h3>
+      <p class="mut small">Te avisa con una notificación cuando aparece una oportunidad clara nueva mientras tengas la web o la app abierta.</p>
+      <button class="btn ${notif ? '' : 'pri'}" id="notif">${notif ? '🔕 Desactivar avisos' : '🔔 Activar avisos'}</button></div>
+    <div class="card" style="margin-top:12px"><h3>Instalar como app</h3><p class="mut small">En Chrome: menú ⋮ → <b>Instalar Radar de Mercado</b>. En iPhone (Safari): Compartir → <b>Añadir a pantalla de inicio</b>.</p>
+      <button class="btn" id="install" ${S.installEvt ? '' : 'disabled'}>📲 Instalar ahora</button></div>`;
+  $('#savet').onclick = async () => {
+    const k = $('#tkey').value.trim(); $('#tmsg').textContent = 'Comprobando…';
+    try {
+      const j = await (await fetch(`https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=1&apikey=${encodeURIComponent(k)}`)).json();
+      if (j.status === 'error') throw new Error(j.message);
+      LS.set('twelve', k); $('#tmsg').innerHTML = '<span class="g">✔ Clave válida. Analizando el mercado…</span>';
+      setTimeout(() => { location.hash = '#/'; startBrain(); }, 600);
+    } catch (e) { $('#tmsg').innerHTML = `<span class="r">✖ La clave no funciona${e.message ? ': ' + esc(e.message) : ''}.</span>`; }
+  };
+  $('#savekey').onclick = async () => {
+    const k = $('#key').value.trim(); $('#keymsg').textContent = 'Comprobando…';
+    try {
+      const q = await (await fetch(`https://finnhub.io/api/v1/quote?symbol=NVDA&token=${encodeURIComponent(k)}`)).json();
+      if (!ok(q.c)) throw new Error();
+      LS.set('finnhub', k); $('#keymsg').innerHTML = `<span class="g">✔ Clave válida. Nvidia ahora: ${money(q.c)}. Conectando precios en vivo…</span>`; startFinnhub();
+    } catch { $('#keymsg').innerHTML = '<span class="r">✖ La clave no funciona. Revísala.</span>'; }
+  };
+  if ($('#delkey')) $('#delkey').onclick = () => { LS.set('finnhub', ''); startFinnhub(); renderSettings(); };
+  $('#notif').onclick = async () => {
+    if (notif) { LS.set('notif', false); renderSettings(); return; }
+    if (!('Notification' in window)) { toast('Este navegador no admite notificaciones.'); return; }
+    const p = await Notification.requestPermission();
+    LS.set('notif', p === 'granted'); renderSettings();
+    if (p === 'granted') toast('🔔 Avisos activados');
+  };
+  $('#install').onclick = async () => { if (S.installEvt) { S.installEvt.prompt(); S.installEvt = null; } };
+}
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; });
+
+// ============================================================ avisos
+async function checkNotify() {
+  const o = S.resumen?.oportunidad_del_dia;
+  const all = (S.resumen?.activos || []).flatMap((a) => a.oportunidades.map((x) => ({ ...x, nombre: a.nombre, id: a.id })));
+  const seen = new Set(LS.get('vistas', []));
+  const fresh = all.filter((x) => !seen.has(`${x.id}|${x.direccion}|${x.h}|${new Date().toDateString()}`));
+  if (!fresh.length) return;
+  fresh.forEach((x) => seen.add(`${x.id}|${x.direccion}|${x.h}|${new Date().toDateString()}`));
+  LS.set('vistas', [...seen].slice(-200));
+  const x = fresh[0];
+  toast(`🔔 Oportunidad clara: <b>${esc(x.nombre)}</b> · ${x.direccion} a ${esc(x.etiqueta)} (${pct(x.prob)})`);
+  if (LS.get('notif', false) && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification('📡 Radar: oportunidad clara', { body: `${x.nombre}: ${x.direccion.toLowerCase()} a ${x.etiqueta} · ${pct(x.prob)} de ${x.n} casos. ${x.cuando_txt}`,
+      icon: 'icon-192.png', badge: 'icon-192-maskable.png', tag: `${x.id}-${x.h}`, data: { url: `#/activo/${x.id}?t=oportunidad` } });
+  }
+  void o;
+}
+
+// ============================================================ gráficos SVG
+function gaugeSVG(v) {
+  const a = Math.PI * (1 - (v + 100) / 200); const x = 130 + 95 * Math.cos(a), y = 120 - 95 * Math.sin(a);
+  const col = v >= 40 ? C.g : v <= -40 ? C.r : v >= 0 ? '#9be7c4' : '#ffb0b0';
+  return `<svg viewBox="0 0 260 150" class="gauge"><path d="M35 120 A95 95 0 0 1 225 120" fill="none" stroke="#1c2538" stroke-width="18" stroke-linecap="round"/>
+    <path d="M35 120 A95 95 0 0 1 82 38" fill="none" stroke="#5a2229" stroke-width="18" stroke-linecap="round"/><path d="M178 38 A95 95 0 0 1 225 120" fill="none" stroke="#1d4a37" stroke-width="18" stroke-linecap="round"/>
+    <line x1="130" y1="120" x2="${x}" y2="${y}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><circle cx="130" cy="120" r="8" fill="${col}"/>
+    <text x="130" y="100" text-anchor="middle" fill="#e6edf7" font-size="30" font-weight="800">${v >= 0 ? '+' : ''}${Math.round(v)}</text></svg>`;
+}
+
+function fanSVG(g, price, H) {
+  if (!g.fan) return '';
+  const W = 900, Hh = 330, L = 64, R = 20, T = 14, B = 30;
+  const n = Math.min(H + 1, g.fan['50'].length);
+  const vals = [];
+  ['10', '90'].forEach((q) => vals.push(...g.fan[q].slice(0, n).filter(ok)));
+  (g.caminos || []).forEach((p) => vals.push(...p.slice(0, n).filter(ok)));
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .05; lo -= pad; hi += pad;
+  const X = (i) => L + (W - L - R) * i / (n - 1), Y = (v) => T + (Hh - T - B) * (1 - (v - lo) / (hi - lo));
+  const path = (arr) => arr.slice(0, n).map((v, i) => ok(v) ? `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}` : '').join('');
+  const band = (a, b, c) => `<path d="${path(g.fan[a])}${g.fan[b].slice(0, n).map((v, i) => `L${X(n - 1 - i).toFixed(1)},${Y(g.fan[b][n - 1 - i]).toFixed(1)}`).join('')}Z" fill="${c}"/>`;
+  const ticks = [lo, (lo + hi) / 2, hi].map((v) => `<text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#8ea0bf" font-size="11">${money(price * (1 + v))}</text>`).join('');
+  const xt = [0, Math.round((n - 1) / 2), n - 1].map((i, j) => `<text x="${X(i)}" y="${Hh - 8}" text-anchor="${['start', 'middle', 'end'][j]}" fill="#8ea0bf" font-size="11">${i === 0 ? 'hoy' : `+${i} sesiones`}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:980px;height:auto;display:block;margin:0 auto">${(g.caminos || []).map((p) => `<path d="${path(p)}" fill="none" stroke="rgba(142,160,191,.22)" stroke-width="1"/>`).join('')}
+    ${band('90', '10', 'rgba(90,169,255,.12)')}${band('75', '25', 'rgba(90,169,255,.24)')}
+    <line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#cfd8e6" stroke-dasharray="4 4" stroke-width="1"/>
+    <path d="${path(g.fan['50'])}" fill="none" stroke="${C.y}" stroke-width="3"/>${ticks}${xt}</svg>
+    <div class="legend"><span><i style="background:${C.y}"></i>Camino mediano</span><span><i style="background:rgba(90,169,255,.5)"></i>50% de los casos</span><span><i style="background:rgba(90,169,255,.25)"></i>80% de los casos</span><span><i style="background:#cfd8e6"></i>Precio de hoy</span></div>`;
+}
+
+function twinBars(rows) {
+  if (!rows.length) return '';
+  const W = 900, H = 220, L = 40, B = 28, bw = (W - L) / rows.length;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:980px;height:auto;display:block;margin:0 auto"><line x1="${L}" x2="${W}" y1="${(H - B) * .5}" y2="${(H - B) * .5}" stroke="#cfd8e6" stroke-dasharray="4 4"/>
+    ${[0, .5, 1].map((v) => `<text x="${L - 6}" y="${(H - B) * (1 - v) + 4}" text-anchor="end" fill="#8ea0bf" font-size="11">${v * 100}%</text>`).join('')}
+    ${rows.map((r, i) => { const x = L + i * bw + bw * .18, w = bw * .3, pf = r.p_cal_up ?? r.p_up;
+      return `<rect x="${x}" y="${(H - B) * (1 - r.p_up)}" width="${w}" height="${(H - B) * r.p_up}" fill="rgba(61,220,151,.3)" rx="3"/>
+      <rect x="${x + w + 4}" y="${(H - B) * (1 - pf)}" width="${w}" height="${(H - B) * pf}" fill="${C.g}" rx="3"/>
+      <text x="${x + w + 2}" y="${(H - B) * (1 - Math.max(r.p_up, pf)) - 6}" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700">${pct(pf)}</text>
+      <text x="${x + w + 2}" y="${H - 8}" text-anchor="middle" fill="#8ea0bf" font-size="12">${esc(r.etiqueta)}</text>`; }).join('')}</svg>
+    <div class="legend"><span><i style="background:rgba(61,220,151,.4)"></i>Subieron (bruto)</span><span><i style="background:${C.g}"></i>Probabilidad fiable</span></div>`;
+}
+
+function calibSVG(rows) {
+  if (!rows || !rows.length) return '';
+  const W = 900, H = 240, L = 40, B = 30, bw = (W - L) / rows.length;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:980px;height:auto;display:block;margin:0 auto">${[0, .5, 1].map((v) => `<text x="${L - 6}" y="${(H - B) * (1 - v) + 4}" text-anchor="end" fill="#8ea0bf" font-size="11">${v * 100}%</text><line x1="${L}" x2="${W}" y1="${(H - B) * (1 - v)}" y2="${(H - B) * (1 - v)}" stroke="#161f31"/>`).join('')}
+    ${rows.map((r, i) => { const x = L + i * bw + bw * .15, w = bw * .33;
+      return `<rect x="${x}" y="${(H - B) * (1 - r.prometido)}" width="${w}" height="${(H - B) * r.prometido}" fill="rgba(142,160,191,.45)" rx="3"/>
+      <rect x="${x + w + 4}" y="${(H - B) * (1 - r.real)}" width="${w}" height="${(H - B) * r.real}" fill="${C.g}" rx="3"/>
+      <text x="${x + w * 1.5 + 4}" y="${(H - B) * (1 - Math.max(r.real, r.prometido)) - 6}" text-anchor="middle" fill="#e6edf7" font-size="11">${r.casos} casos</text>
+      <text x="${x + w + 2}" y="${H - 9}" text-anchor="middle" fill="#8ea0bf" font-size="11">${esc(r.tramo)}</text>`; }).join('')}</svg>
+    <div class="legend"><span><i style="background:rgba(142,160,191,.6)"></i>Probabilidad que dio</span><span><i style="background:${C.g}"></i>Lo que acertó de verdad</span></div>`;
+}
+
+function histSVG(vals, color) {
+  const v = vals.filter(ok); if (!v.length) return '';
+  const lo = Math.min(...v, 0), hi = Math.max(...v, 0), nb = 18, w = (hi - lo) / nb || 1;
+  const bins = Array(nb).fill(0); v.forEach((x) => { bins[Math.min(nb - 1, Math.floor((x - lo) / w))]++; });
+  const mx = Math.max(...bins), W = 900, H = 160, B = 24;
+  const X = (x) => 10 + (W - 20) * (x - lo) / (hi - lo || 1);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:980px;height:auto;display:block;margin:0 auto">${bins.map((b, i) => `<rect x="${X(lo + i * w) + 1}" y="${(H - B) * (1 - b / mx)}" width="${(W - 20) / nb - 2}" height="${(H - B) * b / mx}" fill="${color}" opacity=".8" rx="2"/>`).join('')}
+    <line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H - B}" stroke="#cfd8e6" stroke-dasharray="4 4"/><text x="${X(0)}" y="${H - 6}" text-anchor="middle" fill="#8ea0bf" font-size="11">0%</text>
+    <text x="10" y="${H - 6}" fill="#8ea0bf" font-size="11">${sgn(lo)}</text><text x="${W - 10}" y="${H - 6}" text-anchor="end" fill="#8ea0bf" font-size="11">${sgn(hi)}</text></svg>`;
+}
+
+function simSVG(data) {
+  if (!data.length) return '';
+  const W = 900, H = 240, B = 28, L = 60; const all = data.flatMap((d) => [d.bad, d.mid, d.good, 0]); const lo = Math.min(...all), hi = Math.max(...all);
+  const Y = (v) => 10 + (H - B - 10) * (1 - (v - lo) / (hi - lo || 1)); const bw = (W - L) / data.length;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:980px;height:auto;display:block;margin:0 auto"><line x1="${L}" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#cfd8e6"/>
+    <text x="${L - 6}" y="${Y(hi) + 4}" text-anchor="end" fill="#8ea0bf" font-size="11">${nf(hi, 0)} €</text><text x="${L - 6}" y="${Y(lo) + 4}" text-anchor="end" fill="#8ea0bf" font-size="11">${nf(lo, 0)} €</text>
+    ${data.map((d, i) => { const x = L + i * bw + bw * .12, w = bw * .24;
+      return [[d.bad, C.r], [d.mid, C.y], [d.good, C.g]].map(([v, c], j) => `<rect x="${x + j * (w + 3)}" y="${Math.min(Y(v), Y(0))}" width="${w}" height="${Math.abs(Y(v) - Y(0))}" fill="${c}" rx="3"/>`).join('')
+        + `<text x="${x + 1.5 * w + 3}" y="${H - 8}" text-anchor="middle" fill="#8ea0bf" font-size="12">${esc(d.l)}</text>`; }).join('')}</svg>
+    <div class="legend"><span><i style="background:${C.r}"></i>Caso malo (10%)</span><span><i style="background:${C.y}"></i>Caso típico</span><span><i style="background:${C.g}"></i>Caso bueno (90%)</span></div>`;
+}
+
+function lineSVG(v, t) {
+  const W = 900, H = 260, L = 50, B = 26; const lo = Math.min(...v), hi = Math.max(...v);
+  const X = (i) => L + (W - L - 10) * i / (v.length - 1 || 1), Y = (x) => 10 + (H - B - 10) * (1 - (x - lo) / (hi - lo || 1));
+  const d = v.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:980px;height:auto;display:block;margin:0 auto"><path d="${d}L${X(v.length - 1)},${H - B}L${L},${H - B}Z" fill="rgba(61,220,151,.08)"/><path d="${d}" fill="none" stroke="${C.g}" stroke-width="2"/>
+    <line x1="${L}" x2="${W}" y1="${Y(1)}" y2="${Y(1)}" stroke="#cfd8e6" stroke-dasharray="4 4"/>
+    <text x="${L - 6}" y="${Y(hi) + 4}" text-anchor="end" fill="#8ea0bf" font-size="11">×${nf(hi, 2)}</text><text x="${L - 6}" y="${Y(lo) + 4}" text-anchor="end" fill="#8ea0bf" font-size="11">×${nf(lo, 2)}</text>
+    <text x="${L}" y="${H - 6}" fill="#8ea0bf" font-size="11">${dES(t[0])}</text><text x="${W - 10}" y="${H - 6}" text-anchor="end" fill="#8ea0bf" font-size="11">${dES(t[t.length - 1])}</text></svg>`;
+}
+
+// ============================================================ arranque
+(async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  paintStatus();
+  startBinance();
+  startFinnhub();
+  every(QUOTE_MS, pollQuotes);
+  if (/ajustes|guia/.test(location.hash)) render();
+  await startBrain();
+  every(REANALYZE_MS, refreshLive);
+})();
+
+  </script>
+</body>
+</html>
