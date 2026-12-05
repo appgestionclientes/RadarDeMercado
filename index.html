@@ -195,7 +195,7 @@ const ASSETS = [
   { t: 'QQQ', n: 'Nasdaq 100', g: 'tech', td: 'QQQ' },
   { t: 'BTC-USD', n: 'Bitcoin', g: 'crypto', bn: 'BTCUSDT' }, { t: 'ETH-USD', n: 'Ethereum', g: 'crypto', bn: 'ETHUSDT' },
   { t: 'SOL-USD', n: 'Solana', g: 'crypto', bn: 'SOLUSDT' },
-  { t: 'XAU', n: 'Oro', g: 'metales', td: 'XAU/USD' }, { t: 'XAG', n: 'Plata', g: 'metales', td: 'XAG/USD' },
+  { t: 'XAU', n: 'Oro', g: 'metales', td: 'XAU/USD', alt: 'GLD' }, { t: 'XAG', n: 'Plata', g: 'metales', td: 'XAG/USD', alt: 'SLV' },
 ];
 const CONTEXT = { t: 'SPY', td: 'SPY' };     // la bolsa en general (para el clima de mercado)
 const PROFILES = {
@@ -247,26 +247,48 @@ async function fetchTwelve(sym, key, size = 3200) {
   if (j.status === 'error' || !j.values) throw new Error(j.message || 'Twelve Data');
   return j.values.map((x) => ({ t: x.datetime.slice(0, 10), o: +x.open, h: +x.high, l: +x.low, c: +x.close, v: +(x.volume || 0) }));
 }
+const FAILED = [];
+async function tdWithRetry(sym, key, size) {
+  try { return await fetchTwelve(sym, key, size); }
+  catch (e) {
+    if (/credit|limit|minute/i.test(e.message)) { await sleep(61000); return fetchTwelve(sym, key, size); }   // límite por minuto: espera y reintenta
+    throw e;
+  }
+}
 async function loadHistory(a, keys, progress) {
   const cacheKey = 'h:' + a.t;
   const c = await IDB.get(cacheKey);
+  if (c && c.alt) a.usedAlt = c.alt;
   const fresh = c && c.day === today() && (Date.now() - c.at) < 6 * 3600e3;
   if (fresh) return c.bars;
   try {
-    let bars;
+    let bars, alt = null;
     if (a.bn) bars = await fetchBinance(a.bn);
     else {
       if (!keys.twelve) return c ? c.bars : null;
-      if (c && c.bars.length > 500) {                       // actualización: solo los últimos días
-        progress?.(`Actualizando ${a.n}…`);
-        const recent = await fetchTwelve(a.td, keys.twelve, 40);
-        const m = new Map(c.bars.map((b) => [b.t, b])); recent.forEach((b) => m.set(b.t, b));
-        bars = [...m.values()].sort((x, y) => (x.t < y.t ? -1 : 1));
-      } else { progress?.(`Descargando 12 años de ${a.n}…`); bars = await fetchTwelve(a.td, keys.twelve); }
+      const sym = c?.alt || a.td;
+      try {
+        if (c && c.bars.length > 500) {                       // actualización: solo los últimos días
+          progress?.(`Actualizando ${a.n}…`);
+          const recent = await tdWithRetry(sym, keys.twelve, 40);
+          const m = new Map(c.bars.map((b) => [b.t, b])); recent.forEach((b) => m.set(b.t, b));
+          bars = [...m.values()].sort((x, y) => (x.t < y.t ? -1 : 1)); alt = c.alt || null;
+        } else { progress?.(`Descargando 12 años de ${a.n}…`); bars = await tdWithRetry(sym, keys.twelve); alt = sym === a.td ? null : sym; }
+      } catch (e) {
+        if (!a.alt || sym === a.alt) throw e;
+        // si tu plan de Twelve Data no incluye el metal al contado, se usa su ETF (sigue al metal casi 1:1)
+        progress?.(`${a.n}: usando el ETF ${a.alt}…`);
+        bars = await tdWithRetry(a.alt, keys.twelve); alt = a.alt;
+      }
     }
-    await IDB.set(cacheKey, { day: today(), at: Date.now(), bars });
+    if (alt) a.usedAlt = alt;
+    await IDB.set(cacheKey, { day: today(), at: Date.now(), bars, alt });
     return bars;
-  } catch (e) { console.warn(a.t, e); return c ? c.bars : null; }
+  } catch (e) {
+    console.warn(a.t, e);
+    FAILED.push({ nombre: a.n, motivo: e.message || String(e) });
+    return c ? c.bars : null;
+  }
 }
 
 // ------------------------------------------------------------------ indicadores
@@ -826,7 +848,7 @@ function analyzeAsset(ctx, d) {
   const senales = (ctx.val[a.g] || []).filter((r) => r.k === k && r.corto && r.t >= I.t[Math.max(0, I.n - 320)]).map((r) => { const cu = cal.cortou ? cal.cortou(r.corto.pu) : r.corto.pu, cd = cal.cortod ? cal.cortod(r.corto.pd) : r.corto.pd; return cu >= VS.minProb && cu - cd >= VS.minMargin ? { t: r.t, lado: 'compra' } : cd >= VS.minProb && cd - cu >= VS.minMargin ? { t: r.t, lado: 'venta' } : null; }).filter(Boolean);
   const N = Math.max(0, I.n - 320), sl = (arr) => Array.from(arr.slice(N));
   return {
-    id: a.t.replace(/[^A-Za-z0-9]/g, '_'), ticker: a.t, nombre: a.n, grupo: a.g, cripto: crypto, fecha: I.t[i], precio: price, 'cambio_1d_%': 100 * (price / I.c[i - 1] - 1),
+    id: a.t.replace(/[^A-Za-z0-9]/g, '_'), ticker: a.t, nombre: a.usedAlt ? `${a.n} (ETF ${a.usedAlt})` : a.n, grupo: a.g, cripto: crypto, fecha: I.t[i], precio: price, 'cambio_1d_%': 100 * (price / I.c[i - 1] - 1),
     veredicto: verdict, momento, confianza, score, frase, p_up: pu, p_down: pd, p_flat: pf, base: m.base, horizonte_dias: PROFILES.corto.h, 'umbral_%': m['umbral_%'], rango: m.rango,
     perfiles, cuando: cuandoUp, atr, 'volatilidad_anual_%': 100 * I.vol20[i], volatilidad: volLab,
     tendencia: price > I.s200[i] && I.s50[i] > I.s200[i] ? 'ALCISTA' : price < I.s200[i] && I.s50[i] < I.s200[i] ? 'BAJISTA' : 'MIXTA',
@@ -857,7 +879,7 @@ function historicalLedger(ctx) {
 
 // ------------------------------------------------------------------ orquestación
 async function runBrain(keys, progress, liveOf) {
-  const data = [];
+  const data = []; FAILED.length = 0;
   for (const a of ASSETS) {
     progress(`Cargando ${a.n}…`, data.length / (ASSETS.length + 1) * 0.5);
     const bars = await loadHistory(a, keys, (m) => progress(m, data.length / (ASSETS.length + 1) * 0.5));
@@ -887,7 +909,7 @@ async function runBrain(keys, progress, liveOf) {
   ctx.clima = climate(spy, data);
   progress('Analizando…', 0.97);
   const res = data.map((d) => analyzeAsset(ctx, d));
-  return { ctx, data, res };
+  return { ctx, data, res, failed: FAILED.slice() };
 }
 function computeFeat(d) {
   // el indicador de bolsa (S&P 500 sobre su media de 200) se arrastra a días sin bolsa (cripto, festivos)
@@ -1110,6 +1132,10 @@ async function startBrain() {
     if (!S.brain.res.length) throw new Error('sin datos');
     setResults(S.brain.res);
     S.brainDay = today();
+    // si un metal se analiza con su ETF, el precio en vivo también debe ser el del ETF
+    let changed = false;
+    S.brain.data.forEach((d) => { if (d.a.usedAlt && FINNHUB[d.a.t] !== d.a.usedAlt) { FINNHUB[d.a.t] = d.a.usedAlt; SPOT.delete(d.a.t); delete S.live[d.a.t]; changed = true; } });
+    if (changed) startFinnhub();
     renderTape(); render(); checkNotify();
     return true;
   } catch (e) {
@@ -1212,7 +1238,7 @@ function renderHome() {
   const cl = R.clima;
   const grp = LS.get('grupo', 'todo');
   $('#app').innerHTML = `
-    ${R.demo ? '<div class="alert warn">Modo demo: datos sintéticos para probar la web.</div>' : ''}
+    ${(S.brain?.failed || []).length ? `<div class="alert warn">⚠️ No se pudo cargar: ${S.brain.failed.map((f) => `<b>${esc(f.nombre)}</b> (${esc(f.motivo)})`).join(' · ')}. Se volverá a intentar en el próximo análisis.</div>` : ''}
     ${oppHero(o, a0)}
     <div class="card flex" style="margin-bottom:6px"><span style="font-size:1.6rem">${cl.icono}</span>
       <div class="sp"><b>Clima de mercado: ${esc(cl.estado)}</b> <span class="mut num">(${cl.score >= 0 ? '+' : ''}${Math.round(cl.score)}/100)</span><br>
